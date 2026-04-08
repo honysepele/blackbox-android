@@ -5,11 +5,12 @@ import java.lang.reflect.Method;
 
 import black.android.os.BRIDeviceIdentifiersPolicyServiceStub;
 import black.android.os.BRServiceManager;
-import top.niunaijun.blackbox.BlackBoxCore;
+import top.niunaijun.blackbox.app.BActivityThread;
+import top.niunaijun.blackbox.core.system.user.BUserProfileConfig;
+import top.niunaijun.blackbox.entity.AppConfig;
 import top.niunaijun.blackbox.fake.hook.BinderInvocationStub;
 import top.niunaijun.blackbox.fake.hook.MethodHook;
 import top.niunaijun.blackbox.fake.hook.ProxyMethod;
-import top.niunaijun.blackbox.utils.Md5Utils;
 
 
 public class IDeviceIdentifiersPolicyProxy extends BinderInvocationStub {
@@ -34,12 +35,15 @@ public class IDeviceIdentifiersPolicyProxy extends BinderInvocationStub {
     }
 
     @ProxyMethod("getSerialForPackage")
-    public static class x extends MethodHook {
+    public static class GetSerialForPackage extends MethodHook {
         @Override
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
-
-
-            return Md5Utils.md5(BlackBoxCore.getHostPkg());
+            AppConfig cfg = BActivityThread.getAppConfig();
+            if (cfg != null && cfg.profileConfig != null) {
+                String serial = cfg.profileConfig.spoofSerial;
+                if (serial != null && !serial.isEmpty()) return serial;
+            }
+            return method.invoke(who, args);
         }
     }
 }

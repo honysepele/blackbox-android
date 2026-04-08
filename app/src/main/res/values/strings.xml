@@ -80,7 +80,73 @@
     <string name="spoof_release">Android version</string>
     <string name="spoof_security_patch">Security patch date</string>
     <string name="spoof_serial">Serial number</string>
+    <string name="spoof_product">Product name (ro.product.name)</string>
+    <string name="spoof_hardware">Hardware (ro.hardware)</string>
+    <string name="spoof_board">Board (ro.product.board)</string>
+    <string name="spoof_display">Display ID (ro.build.display.id)</string>
+    <string name="spoof_build_id">Build ID (ro.build.id)</string>
+    <string name="spoof_incremental">Incremental (ro.build.version.incremental)</string>
+    <string name="spoof_build_tags">Build tags (ro.build.tags)</string>
+    <string name="spoof_build_type">Build type (ro.build.type)</string>
+    <string name="spoof_build_time">Build time (epoch ms)</string>
+    <string name="spoof_sdk_int">SDK Int (ro.build.version.sdk)</string>
     <string name="spoof_hint_empty">Leave empty to use real device value</string>
+    <!-- Section headers -->
+    <string name="spoof_section_extended_build">Extended Build</string>
+    <string name="spoof_section_samsung_csc">Samsung CSC</string>
+    <string name="spoof_section_identifiers">Identifiers</string>
+    <string name="spoof_section_network">Network</string>
+    <string name="spoof_section_gpu">OpenGL / GPU</string>
+    <!-- Extended Build -->
+    <string name="spoof_codename">Codename (ro.build.version.codename)</string>
+    <string name="spoof_first_sdk_int">First SDK (ro.product.first_api_level)</string>
+    <string name="spoof_baseband">Baseband (gsm.version.baseband)</string>
+    <!-- Samsung CSC -->
+    <string name="spoof_sales_code">Sales code (ro.csc.sales_code)</string>
+    <string name="spoof_sales_region">Sales region (ro.csc.country_iso)</string>
+    <string name="spoof_sales_country">Sales country (ro.csc.country)</string>
+    <!-- Identifiers -->
+    <string name="spoof_android_id">Android ID (16 hex chars)</string>
+    <string name="spoof_imei">IMEI (15 digits, Luhn-valid)</string>
+    <string name="spoof_imsi">IMSI (15 digits, MCC+MNC+subscriber)</string>
+    <string name="spoof_iccid">ICCID (19–20 digits)</string>
+    <!-- Network -->
+    <string name="spoof_mac">Wi-Fi MAC (XX:XX:XX:XX:XX:XX)</string>
+    <string name="spoof_bluetooth_mac">Bluetooth MAC (XX:XX:XX:XX:XX:XX)</string>
+    <string name="spoof_operator_name">Operator name</string>
+    <string name="spoof_operator_numeric">Operator numeric (MCC+MNC)</string>
+    <!-- GPU -->
+    <string name="spoof_gl_renderer">GL Renderer</string>
+    <string name="spoof_gl_vendor">GL Vendor</string>
+    <string name="spoof_gl_version">GL Version</string>
+    <!-- Display -->
+    <string name="spoof_section_display">Display</string>
+    <string name="spoof_screen_width">Screen width (px)</string>
+    <string name="spoof_screen_height">Screen height (px)</string>
+    <string name="spoof_density_dpi">Density DPI</string>
+    <!-- Camera -->
+    <string name="spoof_section_camera">Camera (Camera2)</string>
+    <string name="spoof_focal_length">Focal length (mm)</string>
+    <string name="spoof_aperture">Aperture (f-number)</string>
+    <string name="spoof_sensor_width">Sensor width (mm)</string>
+    <string name="spoof_sensor_height">Sensor height (mm)</string>
+    <!-- Native -->
+    <string name="spoof_section_native">Native / Hardware</string>
+    <string name="spoof_kernel_version">Kernel version (/proc/version)</string>
+    <string name="spoof_total_ram_mb">Total RAM (MB)</string>
+    <!-- WebView -->
+    <string name="spoof_section_webview">WebView</string>
+    <string name="spoof_user_agent">User-Agent</string>
+    <!-- Location -->
+    <string name="spoof_section_location">Location</string>
+    <string name="spoof_latitude">Latitude (decimal degrees)</string>
+    <string name="spoof_longitude">Longitude (decimal degrees)</string>
+    <string name="spoof_altitude">Altitude (meters)</string>
+    <string name="spoof_accuracy">Accuracy (meters)</string>
+    <string name="spoof_noise_meter">Noise meter (max drift, meters)</string>
+    <!-- Hidden packages -->
+    <string name="spoof_section_hidden_packages">Package Hiding</string>
+    <string name="spoof_hidden_packages">Hidden packages (comma-separated)</string>
     <string name="spoof_xposed_enable">Enable Xposed for this profile</string>
     <string name="spoof_xposed_hide">Hide Xposed from apps</string>
     <string name="profile_setting">Profile Setting</string>

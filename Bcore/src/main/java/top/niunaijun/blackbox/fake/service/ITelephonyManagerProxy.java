@@ -13,6 +13,8 @@ import black.android.os.BRServiceManager;
 import black.com.android.internal.telephony.BRITelephonyStub;
 import top.niunaijun.blackbox.BlackBoxCore;
 import top.niunaijun.blackbox.app.BActivityThread;
+import top.niunaijun.blackbox.core.system.user.BUserProfileConfig;
+import top.niunaijun.blackbox.entity.AppConfig;
 import top.niunaijun.blackbox.entity.location.BCell;
 import top.niunaijun.blackbox.fake.frameworks.BLocationManager;
 import top.niunaijun.blackbox.fake.hook.BinderInvocationStub;
@@ -44,13 +46,42 @@ public class ITelephonyManagerProxy extends BinderInvocationStub {
         return false;
     }
 
+    private static BUserProfileConfig getProfile() {
+        AppConfig cfg = BActivityThread.getAppConfig();
+        return (cfg != null) ? cfg.profileConfig : null;
+    }
+
+    private static String spoofedImei() {
+        BUserProfileConfig p = getProfile();
+        if (p != null && p.spoofImei != null && !p.spoofImei.isEmpty()) return p.spoofImei;
+        return Md5Utils.md5(BlackBoxCore.getHostPkg());
+    }
+
+    private static String spoofedImsi() {
+        BUserProfileConfig p = getProfile();
+        if (p != null && p.spoofImsi != null && !p.spoofImsi.isEmpty()) return p.spoofImsi;
+        return Md5Utils.md5(BlackBoxCore.getHostPkg());
+    }
+
+    private static String spoofedOperatorNumeric() {
+        BUserProfileConfig p = getProfile();
+        if (p != null && p.spoofOperatorNumeric != null && !p.spoofOperatorNumeric.isEmpty())
+            return p.spoofOperatorNumeric;
+        return null;
+    }
+
+    private static String spoofedOperatorName() {
+        BUserProfileConfig p = getProfile();
+        if (p != null && p.spoofOperatorName != null && !p.spoofOperatorName.isEmpty())
+            return p.spoofOperatorName;
+        return null;
+    }
+
     @ProxyMethod("getDeviceId")
     public static class GetDeviceId extends MethodHook {
         @Override
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
-
-
-            return Md5Utils.md5(BlackBoxCore.getHostPkg());
+            return spoofedImei();
         }
     }
 
@@ -58,9 +89,7 @@ public class ITelephonyManagerProxy extends BinderInvocationStub {
     public static class getImeiForSlot extends MethodHook {
         @Override
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
-
-
-            return Md5Utils.md5(BlackBoxCore.getHostPkg());
+            return spoofedImei();
         }
     }
 
@@ -68,9 +97,7 @@ public class ITelephonyManagerProxy extends BinderInvocationStub {
     public static class GetMeidForSlot extends MethodHook {
         @Override
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
-
-
-            return Md5Utils.md5(BlackBoxCore.getHostPkg());
+            return spoofedImei();
         }
     }
 
@@ -95,7 +122,7 @@ public class ITelephonyManagerProxy extends BinderInvocationStub {
     public static class GetSubscriberId extends MethodHook {
         @Override
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
-            return Md5Utils.md5(BlackBoxCore.getHostPkg());
+            return spoofedImsi();
         }
     }
 
@@ -144,7 +171,38 @@ public class ITelephonyManagerProxy extends BinderInvocationStub {
     public static class GetNetworkOperator extends MethodHook {
         @Override
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
-            Log.d(TAG, "getNetworkOperator");
+            String op = spoofedOperatorNumeric();
+            if (op != null) return op;
+            return method.invoke(who, args);
+        }
+    }
+
+    @ProxyMethod("getNetworkOperatorName")
+    public static class GetNetworkOperatorName extends MethodHook {
+        @Override
+        protected Object hook(Object who, Method method, Object[] args) throws Throwable {
+            String name = spoofedOperatorName();
+            if (name != null) return name;
+            return method.invoke(who, args);
+        }
+    }
+
+    @ProxyMethod("getSimOperator")
+    public static class GetSimOperator extends MethodHook {
+        @Override
+        protected Object hook(Object who, Method method, Object[] args) throws Throwable {
+            String op = spoofedOperatorNumeric();
+            if (op != null) return op;
+            return method.invoke(who, args);
+        }
+    }
+
+    @ProxyMethod("getSimOperatorName")
+    public static class GetSimOperatorName extends MethodHook {
+        @Override
+        protected Object hook(Object who, Method method, Object[] args) throws Throwable {
+            String name = spoofedOperatorName();
+            if (name != null) return name;
             return method.invoke(who, args);
         }
     }

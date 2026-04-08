@@ -1329,14 +1329,33 @@ public class BActivityThread extends IBActivityThread.Stub {
             // 1. Update native __system_property_get hook table (for native code / JNI callers)
             List<String> keys = new ArrayList<>();
             List<String> vals = new ArrayList<>();
+            // Build Identity
             addProp(keys, vals, "ro.product.model",                config.spoofModel);
             addProp(keys, vals, "ro.product.brand",                config.spoofBrand);
             addProp(keys, vals, "ro.product.manufacturer",         config.spoofManufacturer);
             addProp(keys, vals, "ro.product.device",               config.spoofDevice);
+            addProp(keys, vals, "ro.product.name",                 config.spoofProduct);
             addProp(keys, vals, "ro.build.fingerprint",            config.spoofFingerprint);
             addProp(keys, vals, "ro.build.version.release",        config.spoofRelease);
             addProp(keys, vals, "ro.build.version.security_patch", config.spoofSecurityPatch);
             addProp(keys, vals, "ro.serialno",                     config.spoofSerial);
+            addProp(keys, vals, "ro.hardware",                     config.spoofHardware);
+            addProp(keys, vals, "ro.product.board",                config.spoofBoard);
+            addProp(keys, vals, "ro.build.display.id",             config.spoofDisplay);
+            addProp(keys, vals, "ro.build.id",                     config.spoofBuildId);
+            addProp(keys, vals, "ro.build.version.incremental",    config.spoofIncremental);
+            addProp(keys, vals, "ro.build.version.sdk",            config.spoofSdkInt);
+            addProp(keys, vals, "ro.build.tags",                   config.spoofBuildTags);
+            addProp(keys, vals, "ro.build.type",                   config.spoofBuildType);
+            addProp(keys, vals, "ro.build.date.utc",               config.spoofBuildTime);
+            addProp(keys, vals, "ro.build.version.codename",       config.spoofCodename);
+            addProp(keys, vals, "ro.product.first_api_level",      config.spoofFirstSdkInt);
+            addProp(keys, vals, "ro.baseband",                     config.spoofBaseband);
+            addProp(keys, vals, "gsm.version.baseband",            config.spoofBaseband);
+            // Samsung CSC
+            addProp(keys, vals, "ro.csc.sales_code",               config.spoofSalesCode);
+            addProp(keys, vals, "ro.csc.country_iso",              config.spoofSalesRegion);
+            addProp(keys, vals, "ro.csc.country",                  config.spoofSalesCountry);
             NativeCore.setSpoofedProps(keys.toArray(new String[0]), vals.toArray(new String[0]));
 
             // 2. Override android.os.Build static fields via reflection.
@@ -1358,25 +1377,40 @@ public class BActivityThread extends IBActivityThread.Stub {
     private static void spoofBuildFields(BUserProfileConfig config) {
         try {
             Class<?> buildClass = Class.forName("android.os.Build");
+            // Build identity
             setBuildField(buildClass, "MODEL",        config.spoofModel);
             setBuildField(buildClass, "BRAND",        config.spoofBrand);
             setBuildField(buildClass, "MANUFACTURER", config.spoofManufacturer);
             setBuildField(buildClass, "DEVICE",       config.spoofDevice);
+            setBuildField(buildClass, "PRODUCT",      config.spoofProduct);
+            setBuildField(buildClass, "HARDWARE",     config.spoofHardware);
+            setBuildField(buildClass, "BOARD",        config.spoofBoard);
             setBuildField(buildClass, "FINGERPRINT",  config.spoofFingerprint);
+            setBuildField(buildClass, "DISPLAY",      config.spoofDisplay);
+            setBuildField(buildClass, "ID",           config.spoofBuildId);
+            setBuildField(buildClass, "TAGS",         config.spoofBuildTags);
+            setBuildField(buildClass, "TYPE",         config.spoofBuildType);
             if (config.spoofSerial != null && !config.spoofSerial.isEmpty()) {
                 setBuildField(buildClass, "SERIAL", config.spoofSerial);
+            }
+            if (config.spoofBuildTime != null && !config.spoofBuildTime.isEmpty()) {
+                try { setBuildFieldLong(buildClass, "TIME", Long.parseLong(config.spoofBuildTime)); }
+                catch (NumberFormatException ignored) {}
             }
 
             // Build.VERSION inner class
             Class<?> versionClass = Class.forName("android.os.Build$VERSION");
             setBuildField(versionClass, "RELEASE",         config.spoofRelease);
             setBuildField(versionClass, "SECURITY_PATCH",  config.spoofSecurityPatch);
-            // Keep SDK_INT consistent with RELEASE if it's a known version
-            if (config.spoofRelease != null) {
+            setBuildField(versionClass, "INCREMENTAL",     config.spoofIncremental);
+            setBuildField(versionClass, "CODENAME",        config.spoofCodename);
+            // SDK_INT: prefer explicit field, fall back to deriving from release
+            if (config.spoofSdkInt != null && !config.spoofSdkInt.isEmpty()) {
+                try { setBuildFieldInt(versionClass, "SDK_INT", Integer.parseInt(config.spoofSdkInt)); }
+                catch (NumberFormatException ignored) {}
+            } else if (config.spoofRelease != null) {
                 int sdkInt = releaseToSdkInt(config.spoofRelease);
-                if (sdkInt > 0) {
-                    setBuildFieldInt(versionClass, "SDK_INT", sdkInt);
-                }
+                if (sdkInt > 0) setBuildFieldInt(versionClass, "SDK_INT", sdkInt);
             }
             Slog.d(TAG, "spoofBuildFields: Build fields overwritten");
         } catch (Exception e) {
@@ -1416,6 +1450,21 @@ public class BActivityThread extends IBActivityThread.Stub {
             f.setInt(null, value);
         } catch (Exception e) {
             Slog.w(TAG, "  setBuildFieldInt " + name + " failed: " + e.getMessage());
+        }
+    }
+
+    private static void setBuildFieldLong(Class<?> cls, String name, long value) {
+        try {
+            java.lang.reflect.Field f = cls.getDeclaredField(name);
+            f.setAccessible(true);
+            try {
+                java.lang.reflect.Field modifiers = java.lang.reflect.Field.class.getDeclaredField("modifiers");
+                modifiers.setAccessible(true);
+                modifiers.setInt(f, f.getModifiers() & ~java.lang.reflect.Modifier.FINAL);
+            } catch (Exception ignored) {}
+            f.setLong(null, value);
+        } catch (Exception e) {
+            Slog.w(TAG, "  setBuildFieldLong " + name + " failed: " + e.getMessage());
         }
     }
 

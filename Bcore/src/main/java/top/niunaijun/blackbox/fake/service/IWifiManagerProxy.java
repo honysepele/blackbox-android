@@ -10,6 +10,9 @@ import black.android.net.wifi.BRIWifiManagerStub;
 import black.android.net.wifi.BRWifiInfo;
 import black.android.net.wifi.BRWifiSsid;
 import black.android.os.BRServiceManager;
+import top.niunaijun.blackbox.app.BActivityThread;
+import top.niunaijun.blackbox.core.system.user.BUserProfileConfig;
+import top.niunaijun.blackbox.entity.AppConfig;
 import top.niunaijun.blackbox.fake.hook.BinderInvocationStub;
 import top.niunaijun.blackbox.fake.hook.MethodHook;
 import top.niunaijun.blackbox.fake.hook.ProxyMethod;
@@ -37,15 +40,27 @@ public class IWifiManagerProxy extends BinderInvocationStub {
         return false;
     }
 
+    private static String getSpoofedMac() {
+        AppConfig cfg = BActivityThread.getAppConfig();
+        if (cfg == null) return null;
+        BUserProfileConfig p = cfg.profileConfig;
+        if (p != null && p.spoofMac != null && !p.spoofMac.isEmpty()) return p.spoofMac;
+        return null;
+    }
+
+    private static final String DEFAULT_MAC  = "ac:62:5a:82:65:c4";
+    private static final String DEFAULT_SSID = "BlackBox_Wifi";
+
     @ProxyMethod("getConnectionInfo")
     public static class GetConnectionInfo extends MethodHook {
-        
         @Override
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
             WifiInfo wifiInfo = (WifiInfo) method.invoke(who, args);
-            BRWifiInfo.get(wifiInfo)._set_mBSSID("ac:62:5a:82:65:c4");
-            BRWifiInfo.get(wifiInfo)._set_mMacAddress("ac:62:5a:82:65:c4");
-            BRWifiInfo.get(wifiInfo)._set_mWifiSsid(BRWifiSsid.get().createFromAsciiEncoded("BlackBox_Wifi"));
+            String mac = getSpoofedMac();
+            if (mac == null) mac = DEFAULT_MAC;
+            BRWifiInfo.get(wifiInfo)._set_mBSSID(mac);
+            BRWifiInfo.get(wifiInfo)._set_mMacAddress(mac);
+            BRWifiInfo.get(wifiInfo)._set_mWifiSsid(BRWifiSsid.get().createFromAsciiEncoded(DEFAULT_SSID));
             return wifiInfo;
         }
 

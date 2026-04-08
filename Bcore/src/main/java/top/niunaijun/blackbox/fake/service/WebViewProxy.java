@@ -11,15 +11,25 @@ import java.io.File;
 import java.lang.reflect.Method;
 
 import top.niunaijun.blackbox.BlackBoxCore;
+import top.niunaijun.blackbox.app.BActivityThread;
+import top.niunaijun.blackbox.core.system.user.BUserProfileConfig;
+import top.niunaijun.blackbox.entity.AppConfig;
 import top.niunaijun.blackbox.fake.hook.ClassInvocationStub;
 import top.niunaijun.blackbox.fake.hook.MethodHook;
 import top.niunaijun.blackbox.fake.hook.ProxyMethod;
 import top.niunaijun.blackbox.utils.Slog;
-import top.niunaijun.blackbox.app.BActivityThread;
 
 
 public class WebViewProxy extends ClassInvocationStub {
     public static final String TAG = "WebViewProxy";
+
+    private static String getSpoofedUserAgent() {
+        AppConfig cfg = BActivityThread.getAppConfig();
+        if (cfg == null) return null;
+        BUserProfileConfig p = cfg.profileConfig;
+        if (p != null && p.spoofUserAgent != null && !p.spoofUserAgent.isEmpty()) return p.spoofUserAgent;
+        return null;
+    }
 
     public WebViewProxy() {
         super();
@@ -137,10 +147,10 @@ public class WebViewProxy extends ClassInvocationStub {
                         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
                     }
 
-                    
-                    String userAgent = settings.getUserAgentString();
-                    if (userAgent != null && !userAgent.contains("BlackBox")) {
-                        settings.setUserAgentString(userAgent + " BlackBox");
+                    // User-Agent: use spoofed UA from profile if configured
+                    String spoofedUA = getSpoofedUserAgent();
+                    if (spoofedUA != null) {
+                        settings.setUserAgentString(spoofedUA);
                     }
 
                     

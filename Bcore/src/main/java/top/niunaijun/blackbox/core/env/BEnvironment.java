@@ -63,6 +63,22 @@ public class BEnvironment {
         return new File(getSystemDir(), "xposed-module.conf");
     }
 
+    /** Per-profile xposed module config: blackbox/system/user/{userId}/xposed-module.conf */
+    public static File getXPModuleConf(int userId) {
+        return new File(getUserSystemDir(userId), "xposed-module.conf");
+    }
+
+    /** Per-profile device spoof + xposed settings: blackbox/system/user/{userId}/profile.conf */
+    public static File getProfileConf(int userId) {
+        return new File(getUserSystemDir(userId), "profile.conf");
+    }
+
+    private static File getUserSystemDir(int userId) {
+        File dir = new File(getSystemDir(), "user/" + userId);
+        FileUtils.mkdirs(dir);
+        return dir;
+    }
+
     public static File getFakeLocationConf() {
         return new File(getSystemDir(), "fake-location.conf");
     }

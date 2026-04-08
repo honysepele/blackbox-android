@@ -41,9 +41,9 @@ class AppsFragment : Fragment() {
 
     private lateinit var mAdapter: RVAdapter<AppInfo>
 
-    private val viewBinding: FragmentAppsBinding by inflate()
+    private lateinit var itemTouchHelper: ItemTouchHelper
 
-    private var popupMenu: PopupMenu? = null
+    private val viewBinding: FragmentAppsBinding by inflate()
 
     companion object {
         private const val TAG = "AppsFragment"
@@ -142,7 +142,7 @@ class AppsFragment : Fragment() {
                 }
             }
 
-            val itemTouchHelper = ItemTouchHelper(touchCallBack)
+            itemTouchHelper = ItemTouchHelper(touchCallBack)
             itemTouchHelper.attachToRecyclerView(viewBinding.recyclerView)
 
             mAdapter.setItemClickListener { _, data, _ ->
@@ -195,53 +195,25 @@ class AppsFragment : Fragment() {
         }
     }
 
-    
+
     private fun interceptTouch() {
         try {
             val point = Point()
-            var isScrolling = false
-            var scrollStartTime = 0L
-            
+
             viewBinding.recyclerView.setOnTouchListener { _, e ->
                 try {
                     when (e.action) {
                         MotionEvent.ACTION_DOWN -> {
-                            
-                            isScrolling = false
-                            scrollStartTime = System.currentTimeMillis()
                             point.set(0, 0)
                         }
-                        
                         MotionEvent.ACTION_UP -> {
-                            val scrollDuration = System.currentTimeMillis() - scrollStartTime
-                            
-                            
-                            if (!isScrolling && !isMove(point, e) && scrollDuration < 500) {
-                                try {
-                                    popupMenu?.show()
-                                } catch (e: Exception) {
-                                    Log.e(TAG, "Error showing popup menu: ${e.message}")
-                                }
-                            }
-                            
-                            popupMenu = null
                             point.set(0, 0)
-                            isScrolling = false
                         }
-
                         MotionEvent.ACTION_MOVE -> {
                             if (point.x == 0 && point.y == 0) {
                                 point.x = e.rawX.toInt()
                                 point.y = e.rawY.toInt()
                             }
-                            
-                            
-                            if (isMove(point, e)) {
-                                isScrolling = true
-                                popupMenu?.dismiss()
-                            }
-                            
-                            
                             isDownAndUp(point, e)
                         }
                     }
@@ -252,22 +224,6 @@ class AppsFragment : Fragment() {
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error in interceptTouch: ${e.message}")
-        }
-    }
-
-    private fun isMove(point: Point, e: MotionEvent): Boolean {
-        return try {
-            val max = 40
-
-            val x = point.x
-            val y = point.y
-
-            val xU = abs(x - e.rawX)
-            val yU = abs(y - e.rawY)
-            xU > max || yU > max
-        } catch (e: Exception) {
-            Log.e(TAG, "Error in isMove: ${e.message}")
-            false
         }
     }
 
@@ -335,7 +291,24 @@ class AppsFragment : Fragment() {
         try {
             mAdapter.setItemLongClickListener { view, data, _ ->
                 try {
-                    popupMenu = PopupMenu(requireContext(),view).also {
+                    // Find the ViewHolder so we can start drag if user moves finger
+                    val holder = viewBinding.recyclerView.findContainingViewHolder(view)
+
+                    // Attach a one-shot touch listener: if finger moves → drag; if finger lifts → nothing
+                    // (popup is already showing at this point)
+                    if (holder != null) {
+                        view.setOnTouchListener { v, ev ->
+                            if (ev.action == MotionEvent.ACTION_MOVE) {
+                                v.setOnTouchListener(null)
+                                itemTouchHelper.startDrag(holder)
+                            } else if (ev.action == MotionEvent.ACTION_UP || ev.action == MotionEvent.ACTION_CANCEL) {
+                                v.setOnTouchListener(null)
+                            }
+                            false
+                        }
+                    }
+
+                    PopupMenu(requireContext(), view).also {
                         it.inflate(R.menu.app_menu)
                         it.setOnMenuItemClickListener { item ->
                             try {
@@ -347,25 +320,17 @@ class AppsFragment : Fragment() {
                                             unInstallApk(data)
                                         }
                                     }
-
-                                    R.id.app_clear -> {
-                                        clearApk(data)
-                                    }
-
-                                    R.id.app_stop -> {
-                                        stopApk(data)
-                                    }
-
-                                    R.id.app_shortcut -> {
-                                        ShortcutUtil.createShortcut(requireContext(), userID, data)
-                                    }
+                                    R.id.app_clear -> clearApk(data)
+                                    R.id.app_stop -> stopApk(data)
+                                    R.id.app_shortcut -> ShortcutUtil.createShortcut(requireContext(), userID, data)
                                 }
-                                return@setOnMenuItemClickListener true
+                                true
                             } catch (e: Exception) {
                                 Log.e(TAG, "Error in menu item click: ${e.message}")
-                                return@setOnMenuItemClickListener false
+                                false
                             }
                         }
+                        it.setOnDismissListener { view.setOnTouchListener(null) }
                         it.show()
                     }
                 } catch (e: Exception) {

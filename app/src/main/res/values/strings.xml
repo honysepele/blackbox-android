@@ -67,4 +67,23 @@
     <string name="disable_gms">Disable Service</string>
     <string name="disable_gms_hint">Clear the current Google service environment? Google service data will be cleared.</string>
     <string name="no_gms">Currently, there is no Google service environment on mobile phones.</string>
+
+    <!-- Per-profile device spoof settings -->
+    <string name="profile_settings">Profile %d Settings</string>
+    <string name="device_spoof">Device Spoof</string>
+    <string name="device_spoof_summary">Override device properties for this profile</string>
+    <string name="spoof_model">Model (ro.product.model)</string>
+    <string name="spoof_brand">Brand (ro.product.brand)</string>
+    <string name="spoof_manufacturer">Manufacturer</string>
+    <string name="spoof_device">Device codename</string>
+    <string name="spoof_fingerprint">Build Fingerprint</string>
+    <string name="spoof_release">Android version</string>
+    <string name="spoof_security_patch">Security patch date</string>
+    <string name="spoof_serial">Serial number</string>
+    <string name="spoof_hint_empty">Leave empty to use real device value</string>
+    <string name="spoof_xposed_enable">Enable Xposed for this profile</string>
+    <string name="spoof_xposed_hide">Hide Xposed from apps</string>
+    <string name="profile_setting">Profile Setting</string>
+    <string name="spoof_random">Random</string>
+    <string name="spoof_reset">Reset</string>
 </resources>

@@ -9,8 +9,12 @@ import android.os.Process;
 import java.util.Arrays;
 
 import top.niunaijun.blackbox.core.IBActivityThread;
+import top.niunaijun.blackbox.core.env.BEnvironment;
+import top.niunaijun.blackbox.core.system.user.BUserProfileConfig;
 import top.niunaijun.blackbox.entity.AppConfig;
 import top.niunaijun.blackbox.proxy.ProxyManifest;
+import top.niunaijun.blackbox.utils.CloseUtils;
+import top.niunaijun.blackbox.utils.FileUtils;
 
 public class ProcessRecord extends Binder {
     public final ApplicationInfo info;
@@ -54,7 +58,31 @@ public class ProcessRecord extends Binder {
         config.callingBUid = callingBUid;
         config.userId = userId;
         config.token = this;
+        config.profileConfig = loadProfileConfig(userId);
         return config;
+    }
+
+    private static BUserProfileConfig loadProfileConfig(int userId) {
+        java.io.File confFile = BEnvironment.getProfileConf(userId);
+        android.util.Log.d("ProcessRecord", "loadProfileConfig userId=" + userId + " path=" + confFile.getAbsolutePath() + " exists=" + confFile.exists());
+        if (!confFile.exists()) return null;
+        android.os.Parcel parcel = android.os.Parcel.obtain();
+        java.io.InputStream is = null;
+        try {
+            is = new java.io.FileInputStream(confFile);
+            byte[] bytes = FileUtils.toByteArray(is);
+            parcel.unmarshall(bytes, 0, bytes.length);
+            parcel.setDataPosition(0);
+            BUserProfileConfig cfg = BUserProfileConfig.CREATOR.createFromParcel(parcel);
+            android.util.Log.d("ProcessRecord", "loadProfileConfig result=" + cfg);
+            return cfg;
+        } catch (Exception e) {
+            android.util.Log.e("ProcessRecord", "loadProfileConfig failed", e);
+            return null;
+        } finally {
+            parcel.recycle();
+            CloseUtils.close(is);
+        }
     }
 
     public void kill() {

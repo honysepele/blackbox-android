@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!-- Device Spoof -->
+    <PreferenceCategory app:title="@string/device_spoof">
+
+        <EditTextPreference
+                app:key="spoof_model"
+                app:title="@string/spoof_model"
+                app:useSimpleSummaryProvider="false"
+                android:inputType="text" />
+
+        <EditTextPreference
+                app:key="spoof_brand"
+                app:title="@string/spoof_brand"
+                app:useSimpleSummaryProvider="false"
+                android:inputType="text" />
+
+        <EditTextPreference
+                app:key="spoof_manufacturer"
+                app:title="@string/spoof_manufacturer"
+                app:useSimpleSummaryProvider="false"
+                android:inputType="text" />
+
+        <EditTextPreference
+                app:key="spoof_device"
+                app:title="@string/spoof_device"
+                app:useSimpleSummaryProvider="false"
+                android:inputType="text" />
+
+        <EditTextPreference
+                app:key="spoof_fingerprint"
+                app:title="@string/spoof_fingerprint"
+                app:useSimpleSummaryProvider="false"
+                android:inputType="text" />
+
+        <EditTextPreference
+                app:key="spoof_release"
+                app:title="@string/spoof_release"
+                app:useSimpleSummaryProvider="false"
+                android:inputType="text" />
+
+        <EditTextPreference
+                app:key="spoof_security_patch"
+                app:title="@string/spoof_security_patch"
+                app:useSimpleSummaryProvider="false"
+                android:inputType="text" />
+
+        <EditTextPreference
+                app:key="spoof_serial"
+                app:title="@string/spoof_serial"
+                app:useSimpleSummaryProvider="false"
+                android:inputType="text" />
+
+    </PreferenceCategory>
+
+    <!-- Xposed per profile -->
+    <PreferenceCategory app:title="@string/xp_setting">
+
+        <SwitchPreferenceCompat
+                app:key="spoof_xposed_enable"
+                app:title="@string/spoof_xposed_enable" />
+
+        <SwitchPreferenceCompat
+                app:key="spoof_xposed_hide"
+                app:title="@string/spoof_xposed_hide"
+                app:summary="@string/hide_xposed" />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

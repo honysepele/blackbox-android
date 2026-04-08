@@ -35,8 +35,16 @@ public class NativeCore {
     public static native void hideXposed();
 
     public static native boolean disableHiddenApi();
-    
+
     public static native boolean disableResourceLoading();
+
+    /**
+     * Updates the per-process device property spoof table.
+     * Call before app initialization in handleBindApplication().
+     * Pass parallel arrays of property keys and values.
+     * Pass empty arrays to disable spoofing for this process.
+     */
+    public static native void setSpoofedProps(String[] keys, String[] values);
 
 
     @Keep

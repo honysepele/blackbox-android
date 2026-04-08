@@ -19,11 +19,14 @@ import top.niunaijun.blackbox.core.system.ISystemService;
 import top.niunaijun.blackbox.core.system.pm.BPackageManagerService;
 import top.niunaijun.blackbox.utils.CloseUtils;
 import top.niunaijun.blackbox.utils.FileUtils;
+import top.niunaijun.blackbox.utils.Slog;
 
 
 public class BUserManagerService extends IBUserManagerService.Stub implements ISystemService {
+    private static final String TAG = "BUserManagerService";
     private static BUserManagerService sService = new BUserManagerService();
     public final HashMap<Integer, BUserInfo> mUsers = new HashMap<>();
+    private final HashMap<Integer, BUserProfileConfig> mProfileConfigs = new HashMap<>();
     public final Object mUserLock = new Object();
 
     public static BUserManagerService get() {
@@ -154,6 +157,71 @@ public class BUserManagerService extends IBUserManagerService.Stub implements IS
                 parcel.recycle();
                 CloseUtils.close(is);
             }
+        }
+    }
+
+    @Override
+    public BUserProfileConfig getProfileConfig(int userId) {
+        synchronized (mProfileConfigs) {
+            BUserProfileConfig cached = mProfileConfigs.get(userId);
+            if (cached != null) return cached;
+        }
+        // Load from disk on first access
+        BUserProfileConfig config = loadProfileConfig(userId);
+        synchronized (mProfileConfigs) {
+            mProfileConfigs.put(userId, config);
+        }
+        return config;
+    }
+
+    @Override
+    public void setProfileConfig(int userId, BUserProfileConfig config) {
+        if (config == null) config = new BUserProfileConfig();
+        synchronized (mProfileConfigs) {
+            mProfileConfigs.put(userId, config);
+        }
+        saveProfileConfig(userId, config);
+    }
+
+    private BUserProfileConfig loadProfileConfig(int userId) {
+        File confFile = BEnvironment.getProfileConf(userId);
+        if (!confFile.exists()) return new BUserProfileConfig();
+        Parcel parcel = Parcel.obtain();
+        InputStream is = null;
+        try {
+            is = new FileInputStream(confFile);
+            byte[] bytes = FileUtils.toByteArray(is);
+            parcel.unmarshall(bytes, 0, bytes.length);
+            parcel.setDataPosition(0);
+            BUserProfileConfig config = BUserProfileConfig.CREATOR.createFromParcel(parcel);
+            return config != null ? config : new BUserProfileConfig();
+        } catch (Exception e) {
+            Slog.w(TAG, "Failed to load profile config for user " + userId, e);
+            return new BUserProfileConfig();
+        } finally {
+            parcel.recycle();
+            CloseUtils.close(is);
+        }
+    }
+
+    private void saveProfileConfig(int userId, BUserProfileConfig config) {
+        File confFile = BEnvironment.getProfileConf(userId);
+        Slog.d(TAG, "saveProfileConfig userId=" + userId + " path=" + confFile.getAbsolutePath() + " config=" + config);
+        Parcel parcel = Parcel.obtain();
+        AtomicFile atomicFile = new AtomicFile(confFile);
+        FileOutputStream fos = null;
+        try {
+            config.writeToParcel(parcel, 0);
+            fos = atomicFile.startWrite();
+            FileUtils.writeParcelToOutput(parcel, fos);
+            atomicFile.finishWrite(fos);
+            Slog.d(TAG, "saveProfileConfig OK, file size=" + confFile.length());
+        } catch (IOException e) {
+            Slog.e(TAG, "Failed to save profile config for user " + userId, e);
+            atomicFile.failWrite(fos);
+        } finally {
+            parcel.recycle();
+            CloseUtils.close(fos);
         }
     }
 }

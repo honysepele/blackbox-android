@@ -71,6 +71,8 @@ import top.niunaijun.blackbox.core.system.user.BUserHandle;
 import top.niunaijun.blackbox.entity.AppConfig;
 import top.niunaijun.blackbox.entity.am.ReceiverData;
 
+import top.niunaijun.blackbox.core.system.user.BUserProfileConfig;
+import top.niunaijun.blackbox.entity.AppConfig;
 import top.niunaijun.blackbox.fake.delegate.AppInstrumentation;
 import top.niunaijun.blackbox.fake.delegate.ContentProviderDelegate;
 
@@ -400,6 +402,7 @@ public class BActivityThread extends IBActivityThread.Stub {
         }
 
         NativeCore.init(Build.VERSION.SDK_INT);
+        applyProfileSpoofConfig(getAppConfig());
         assert packageContext != null;
         IOCore.get().enableRedirect(packageContext);
 
@@ -1309,5 +1312,132 @@ public class BActivityThread extends IBActivityThread.Stub {
         ApplicationInfo appInfo;
         List<ProviderInfo> providers;
         Object info;
+    }
+
+    /**
+     * Applies the per-profile device spoof config to the native table via JNI.
+     * Config is taken directly from AppConfig (passed from host process via Binder),
+     * so no file I/O or IPC is needed here.
+     */
+    private static void applyProfileSpoofConfig(AppConfig appConfig) {
+        try {
+            BUserProfileConfig config = (appConfig != null) ? appConfig.profileConfig : null;
+            if (config == null || !config.hasSpoofConfig()) {
+                NativeCore.setSpoofedProps(new String[0], new String[0]);
+                return;
+            }
+            // 1. Update native __system_property_get hook table (for native code / JNI callers)
+            List<String> keys = new ArrayList<>();
+            List<String> vals = new ArrayList<>();
+            addProp(keys, vals, "ro.product.model",                config.spoofModel);
+            addProp(keys, vals, "ro.product.brand",                config.spoofBrand);
+            addProp(keys, vals, "ro.product.manufacturer",         config.spoofManufacturer);
+            addProp(keys, vals, "ro.product.device",               config.spoofDevice);
+            addProp(keys, vals, "ro.build.fingerprint",            config.spoofFingerprint);
+            addProp(keys, vals, "ro.build.version.release",        config.spoofRelease);
+            addProp(keys, vals, "ro.build.version.security_patch", config.spoofSecurityPatch);
+            addProp(keys, vals, "ro.serialno",                     config.spoofSerial);
+            NativeCore.setSpoofedProps(keys.toArray(new String[0]), vals.toArray(new String[0]));
+
+            // 2. Override android.os.Build static fields via reflection.
+            // Build fields are populated at class-init time from system properties, before our
+            // native hook runs — so we must overwrite them directly after hook is installed.
+            spoofBuildFields(config);
+
+            Slog.d(TAG, "applyProfileSpoofConfig: DONE (" + keys.size() + " props) userId=" + appConfig.userId);
+        } catch (Exception e) {
+            Slog.w(TAG, "applyProfileSpoofConfig FAILED", e);
+        }
+    }
+
+    /**
+     * Overwrites android.os.Build (and Build.VERSION) static fields via reflection.
+     * This is needed because Build fields are cached at class-init — the native
+     * __system_property_get hook fires too late to affect them.
+     */
+    private static void spoofBuildFields(BUserProfileConfig config) {
+        try {
+            Class<?> buildClass = Class.forName("android.os.Build");
+            setBuildField(buildClass, "MODEL",        config.spoofModel);
+            setBuildField(buildClass, "BRAND",        config.spoofBrand);
+            setBuildField(buildClass, "MANUFACTURER", config.spoofManufacturer);
+            setBuildField(buildClass, "DEVICE",       config.spoofDevice);
+            setBuildField(buildClass, "FINGERPRINT",  config.spoofFingerprint);
+            if (config.spoofSerial != null && !config.spoofSerial.isEmpty()) {
+                setBuildField(buildClass, "SERIAL", config.spoofSerial);
+            }
+
+            // Build.VERSION inner class
+            Class<?> versionClass = Class.forName("android.os.Build$VERSION");
+            setBuildField(versionClass, "RELEASE",         config.spoofRelease);
+            setBuildField(versionClass, "SECURITY_PATCH",  config.spoofSecurityPatch);
+            // Keep SDK_INT consistent with RELEASE if it's a known version
+            if (config.spoofRelease != null) {
+                int sdkInt = releaseToSdkInt(config.spoofRelease);
+                if (sdkInt > 0) {
+                    setBuildFieldInt(versionClass, "SDK_INT", sdkInt);
+                }
+            }
+            Slog.d(TAG, "spoofBuildFields: Build fields overwritten");
+        } catch (Exception e) {
+            Slog.w(TAG, "spoofBuildFields failed", e);
+        }
+    }
+
+    private static void setBuildField(Class<?> cls, String name, String value) {
+        if (value == null || value.isEmpty()) return;
+        try {
+            java.lang.reflect.Field f = cls.getDeclaredField(name);
+            f.setAccessible(true);
+            // Remove final modifier
+            try {
+                java.lang.reflect.Field modifiers = java.lang.reflect.Field.class.getDeclaredField("modifiers");
+                modifiers.setAccessible(true);
+                modifiers.setInt(f, f.getModifiers() & ~java.lang.reflect.Modifier.FINAL);
+            } catch (Exception ignored) {
+                // On newer Android, modifiers field may not be accessible — try anyway
+            }
+            f.set(null, value);
+            Slog.d(TAG, "  Build." + name + " -> " + value);
+        } catch (Exception e) {
+            Slog.w(TAG, "  setBuildField " + name + " failed: " + e.getMessage());
+        }
+    }
+
+    private static void setBuildFieldInt(Class<?> cls, String name, int value) {
+        try {
+            java.lang.reflect.Field f = cls.getDeclaredField(name);
+            f.setAccessible(true);
+            try {
+                java.lang.reflect.Field modifiers = java.lang.reflect.Field.class.getDeclaredField("modifiers");
+                modifiers.setAccessible(true);
+                modifiers.setInt(f, f.getModifiers() & ~java.lang.reflect.Modifier.FINAL);
+            } catch (Exception ignored) {}
+            f.setInt(null, value);
+        } catch (Exception e) {
+            Slog.w(TAG, "  setBuildFieldInt " + name + " failed: " + e.getMessage());
+        }
+    }
+
+    private static int releaseToSdkInt(String release) {
+        if (release == null) return -1;
+        switch (release.split("\\.")[0]) {
+            case "8":  return 26;
+            case "9":  return 28;
+            case "10": return 29;
+            case "11": return 30;
+            case "12": return 31;
+            case "13": return 33;
+            case "14": return 34;
+            case "15": return 35;
+            default:   return -1;
+        }
+    }
+
+    private static void addProp(List<String> keys, List<String> vals, String key, String value) {
+        if (value != null && !value.isEmpty()) {
+            keys.add(key);
+            vals.add(value);
+        }
     }
 }

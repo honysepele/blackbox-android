@@ -3,6 +3,7 @@ package top.niunaijun.blackbox.core.system.user;
 
 // Declare any non-default types here with import statements
 import top.niunaijun.blackbox.core.system.user.BUserInfo;
+import top.niunaijun.blackbox.core.system.user.BUserProfileConfig;
 import java.util.List;
 
 
@@ -12,4 +13,8 @@ interface IBUserManagerService {
     BUserInfo createUser(int userId);
     List<BUserInfo> getUsers();
     void deleteUser(int userId);
+
+    // Per-profile device spoof + xposed config
+    BUserProfileConfig getProfileConfig(int userId);
+    void setProfileConfig(int userId, in BUserProfileConfig config);
 }

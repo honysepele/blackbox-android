@@ -9,6 +9,7 @@ import java.util.List;
 
 import top.niunaijun.blackbox.core.system.ServiceManager;
 import top.niunaijun.blackbox.core.system.user.BUserInfo;
+import top.niunaijun.blackbox.core.system.user.BUserProfileConfig;
 import top.niunaijun.blackbox.core.system.user.IBUserManagerService;
 import top.niunaijun.blackbox.utils.Slog;
 
@@ -107,5 +108,28 @@ public class BUserManager extends BlackManager<IBUserManagerService> {
             Slog.e(TAG, "Unexpected error in getUsers", e);
         }
         return Collections.emptyList();
+    }
+
+    public BUserProfileConfig getProfileConfig(int userId) {
+        try {
+            IBUserManagerService service = getService();
+            if (service != null) {
+                return service.getProfileConfig(userId);
+            }
+        } catch (RemoteException e) {
+            Slog.e(TAG, "RemoteException in getProfileConfig", e);
+        }
+        return new BUserProfileConfig();
+    }
+
+    public void setProfileConfig(int userId, BUserProfileConfig config) {
+        try {
+            IBUserManagerService service = getService();
+            if (service != null) {
+                service.setProfileConfig(userId, config);
+            }
+        } catch (RemoteException e) {
+            Slog.e(TAG, "RemoteException in setProfileConfig", e);
+        }
     }
 }

@@ -44,6 +44,7 @@ import top.niunaijun.blackbox.core.system.DaemonService;
 import top.niunaijun.blackbox.core.system.ServiceManager;
 import top.niunaijun.blackbox.core.system.user.BUserHandle;
 import top.niunaijun.blackbox.core.system.user.BUserInfo;
+import top.niunaijun.blackbox.core.system.user.BUserProfileConfig;
 import top.niunaijun.blackbox.entity.pm.InstallOption;
 import top.niunaijun.blackbox.entity.pm.InstallResult;
 
@@ -1202,6 +1203,16 @@ public class BlackBoxCore extends ClientConfiguration {
 
     public void deleteUser(int userId) {
         BUserManager.get().deleteUser(userId);
+    }
+
+    /** Get per-profile device spoof + xposed config for a virtual user. */
+    public BUserProfileConfig getProfileConfig(int userId) {
+        return BUserManager.get().getProfileConfig(userId);
+    }
+
+    /** Save per-profile device spoof + xposed config for a virtual user. */
+    public void setProfileConfig(int userId, BUserProfileConfig config) {
+        BUserManager.get().setProfileConfig(userId, config);
     }
 
     public List<AppLifecycleCallback> getAppLifecycleCallbacks() {

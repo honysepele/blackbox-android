@@ -4,6 +4,7 @@ import android.os.IBinder;
 import android.os.Parcel;
 import android.os.Parcelable;
 
+import top.niunaijun.blackbox.core.system.user.BUserProfileConfig;
 
 
 public class AppConfig implements Parcelable {
@@ -17,6 +18,8 @@ public class AppConfig implements Parcelable {
     public int userId;
     public int callingBUid;
     public IBinder token;
+    /** Per-profile device spoof + xposed config — loaded by host, applied in virtual process. */
+    public BUserProfileConfig profileConfig;
 
     @Override
     public int describeContents() {
@@ -33,6 +36,7 @@ public class AppConfig implements Parcelable {
         dest.writeInt(this.userId);
         dest.writeInt(this.callingBUid);
         dest.writeStrongBinder(token);
+        dest.writeParcelable(this.profileConfig, flags);
     }
 
     public AppConfig() {
@@ -47,6 +51,7 @@ public class AppConfig implements Parcelable {
         this.userId = in.readInt();
         this.callingBUid = in.readInt();
         this.token = in.readStrongBinder();
+        this.profileConfig = in.readParcelable(BUserProfileConfig.class.getClassLoader());
     }
 
     public static final Parcelable.Creator<AppConfig> CREATOR = new Parcelable.Creator<AppConfig>() {

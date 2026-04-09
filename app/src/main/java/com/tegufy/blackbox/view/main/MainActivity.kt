@@ -406,7 +406,7 @@ class MainActivity : LoadingActivity() {
                     val intent =
                             Intent(
                                     Intent.ACTION_VIEW,
-                                    Uri.parse("https://github.com/ALEX5402/NewBlackbox")
+                                    Uri.parse("https://github.com/TeguFy/blackbox-android")
                             )
                     startActivity(intent)
                 }

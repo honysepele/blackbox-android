@@ -1,6 +1,6 @@
 package com.tegufy.blackbox.view.setting
 
-import top.niunaijun.blackbox.core.system.user.BUserProfileConfig
+import com.tegufy.blackbox.core.system.user.BUserProfileConfig
 import kotlin.random.Random
 
 /**

@@ -5,8 +5,8 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
-import top.niunaijun.blackbox.BlackBoxCore
-import top.niunaijun.blackbox.core.system.user.BUserProfileConfig
+import com.tegufy.blackbox.BlackBoxCore
+import com.tegufy.blackbox.core.system.user.BUserProfileConfig
 import com.tegufy.blackbox.R
 import com.tegufy.blackbox.databinding.ActivityDeviceSpoofBinding
 import com.tegufy.blackbox.util.inflate

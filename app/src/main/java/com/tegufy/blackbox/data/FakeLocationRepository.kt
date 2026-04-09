@@ -3,9 +3,9 @@ package com.tegufy.blackbox.data
 import android.content.pm.ApplicationInfo
 import android.util.Log
 import androidx.lifecycle.MutableLiveData
-import top.niunaijun.blackbox.BlackBoxCore
-import top.niunaijun.blackbox.entity.location.BLocation
-import top.niunaijun.blackbox.fake.frameworks.BLocationManager
+import com.tegufy.blackbox.BlackBoxCore
+import com.tegufy.blackbox.entity.location.BLocation
+import com.tegufy.blackbox.fake.frameworks.BLocationManager
 import com.tegufy.blackbox.bean.FakeLocationBean
 
 

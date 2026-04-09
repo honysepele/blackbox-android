@@ -4,7 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
-import top.niunaijun.blackbox.BlackBoxCore
+import com.tegufy.blackbox.BlackBoxCore
 import com.tegufy.blackbox.util.InjectionUtil
 import com.tegufy.blackbox.view.list.ListViewModel
 

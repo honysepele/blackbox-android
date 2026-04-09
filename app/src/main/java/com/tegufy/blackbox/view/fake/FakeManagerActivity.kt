@@ -12,8 +12,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import cbfg.rvadapter.RVAdapter
 import com.afollestad.materialdialogs.MaterialDialog
 import com.ferfalk.simplesearchview.SimpleSearchView
-import top.niunaijun.blackbox.entity.location.BLocation
-import top.niunaijun.blackbox.fake.frameworks.BLocationManager
+import com.tegufy.blackbox.entity.location.BLocation
+import com.tegufy.blackbox.fake.frameworks.BLocationManager
 import com.tegufy.blackbox.R
 import com.tegufy.blackbox.bean.FakeLocationBean
 import com.tegufy.blackbox.databinding.ActivityListBinding

@@ -79,7 +79,7 @@ __attribute__((constructor)) void init_virtual_spoof()
  * Populates the per-process spoof table. Should be called once before app init.
  */
 extern "C" JNIEXPORT void JNICALL
-Java_top_niunaijun_blackbox_core_NativeCore_setSpoofedProps(
+Java_com_tegufy_blackbox_core_NativeCore_setSpoofedProps(
         JNIEnv *env, jclass clazz, jobjectArray keys, jobjectArray values) {
     if (keys == nullptr || values == nullptr) return;
 

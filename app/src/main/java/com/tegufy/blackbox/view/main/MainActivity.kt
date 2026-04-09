@@ -13,7 +13,7 @@ import androidx.core.content.edit
 import androidx.viewpager2.widget.ViewPager2
 import com.afollestad.materialdialogs.MaterialDialog
 import com.afollestad.materialdialogs.input.input
-import top.niunaijun.blackbox.BlackBoxCore
+import com.tegufy.blackbox.BlackBoxCore
 import com.tegufy.blackbox.R
 import com.tegufy.blackbox.app.App
 import com.tegufy.blackbox.app.AppManager

@@ -4,10 +4,10 @@ import android.app.Application
 import android.content.Context
 import android.util.Log
 import java.io.File
-import top.niunaijun.blackbox.BlackBoxCore
-import top.niunaijun.blackbox.app.BActivityThread
-import top.niunaijun.blackbox.app.configuration.AppLifecycleCallback
-import top.niunaijun.blackbox.app.configuration.ClientConfiguration
+import com.tegufy.blackbox.BlackBoxCore
+import com.tegufy.blackbox.app.BActivityThread
+import com.tegufy.blackbox.app.configuration.AppLifecycleCallback
+import com.tegufy.blackbox.app.configuration.ClientConfiguration
 import com.tegufy.blackbox.app.App
 import com.tegufy.blackbox.app.rocker.RockerManager
 import com.tegufy.blackbox.biz.cache.AppSharedPreferenceDelegate

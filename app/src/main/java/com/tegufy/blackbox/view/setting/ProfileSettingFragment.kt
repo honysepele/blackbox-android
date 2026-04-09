@@ -5,8 +5,8 @@ import androidx.preference.EditTextPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreferenceCompat
-import top.niunaijun.blackbox.BlackBoxCore
-import top.niunaijun.blackbox.core.system.user.BUserProfileConfig
+import com.tegufy.blackbox.BlackBoxCore
+import com.tegufy.blackbox.core.system.user.BUserProfileConfig
 import com.tegufy.blackbox.R
 import com.tegufy.blackbox.util.toast
 

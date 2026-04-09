@@ -13,7 +13,7 @@ import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
-import top.niunaijun.blackbox.entity.location.BLocation
+import com.tegufy.blackbox.entity.location.BLocation
 import com.tegufy.blackbox.databinding.ActivityOsmdroidBinding
 import com.tegufy.blackbox.util.inflate
 import com.tegufy.blackbox.util.toast

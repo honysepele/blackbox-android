@@ -3,7 +3,7 @@ package com.tegufy.blackbox.view.setting
 import android.os.Bundle
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
-import top.niunaijun.blackbox.BlackBoxCore
+import com.tegufy.blackbox.BlackBoxCore
 import com.tegufy.blackbox.R
 import com.tegufy.blackbox.app.AppManager
 import com.tegufy.blackbox.util.toast

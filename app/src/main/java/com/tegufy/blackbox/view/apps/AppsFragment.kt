@@ -17,7 +17,7 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import cbfg.rvadapter.RVAdapter
 import com.afollestad.materialdialogs.MaterialDialog
-import top.niunaijun.blackbox.BlackBoxCore
+import com.tegufy.blackbox.BlackBoxCore
 import com.tegufy.blackbox.R
 import com.tegufy.blackbox.bean.AppInfo
 import com.tegufy.blackbox.databinding.FragmentAppsBinding

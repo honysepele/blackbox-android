@@ -4,7 +4,7 @@ import android.view.View
 import android.view.ViewGroup
 import cbfg.rvadapter.RVHolder
 import cbfg.rvadapter.RVHolderFactory
-import top.niunaijun.blackbox.fake.frameworks.BLocationManager
+import com.tegufy.blackbox.fake.frameworks.BLocationManager
 import com.tegufy.blackbox.R
 import com.tegufy.blackbox.bean.FakeLocationBean
 import com.tegufy.blackbox.databinding.ItemFakeBinding

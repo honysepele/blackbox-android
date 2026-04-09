@@ -1,7 +1,7 @@
 package com.tegufy.blackbox.view.fake
 
 import androidx.lifecycle.MutableLiveData
-import top.niunaijun.blackbox.entity.location.BLocation
+import com.tegufy.blackbox.entity.location.BLocation
 import com.tegufy.blackbox.bean.FakeLocationBean
 import com.tegufy.blackbox.data.FakeLocationRepository
 import com.tegufy.blackbox.view.base.BaseViewModel

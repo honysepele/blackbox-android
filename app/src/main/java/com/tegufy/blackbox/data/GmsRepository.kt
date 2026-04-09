@@ -1,7 +1,7 @@
 package com.tegufy.blackbox.data
 
 import androidx.lifecycle.MutableLiveData
-import top.niunaijun.blackbox.BlackBoxCore
+import com.tegufy.blackbox.BlackBoxCore
 import com.tegufy.blackbox.R
 import com.tegufy.blackbox.app.AppManager
 import com.tegufy.blackbox.bean.GmsBean

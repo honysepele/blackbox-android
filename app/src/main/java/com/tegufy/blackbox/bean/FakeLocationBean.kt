@@ -1,7 +1,7 @@
 package com.tegufy.blackbox.bean
 
 import android.graphics.drawable.Drawable
-import top.niunaijun.blackbox.entity.location.BLocation
+import com.tegufy.blackbox.entity.location.BLocation
 
 data class FakeLocationBean(
     val userID: Int,

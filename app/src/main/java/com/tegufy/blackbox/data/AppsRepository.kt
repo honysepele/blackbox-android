@@ -6,8 +6,8 @@ import android.util.Log
 import android.webkit.URLUtil
 import androidx.lifecycle.MutableLiveData
 import java.io.File
-import top.niunaijun.blackbox.BlackBoxCore
-import top.niunaijun.blackbox.utils.AbiUtils
+import com.tegufy.blackbox.BlackBoxCore
+import com.tegufy.blackbox.utils.AbiUtils
 import com.tegufy.blackbox.R
 import com.tegufy.blackbox.app.AppManager
 import com.tegufy.blackbox.bean.AppInfo

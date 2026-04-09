@@ -15,8 +15,8 @@ Added a new setting to choose between VPN and normal network mode for sandboxed 
 - Requires app restart to take effect
 
 **Files Changed:**
-- `app/src/main/java/top/niunaijun/blackboxa/view/main/BlackBoxLoader.kt`
-- `app/src/main/java/top/niunaijun/blackboxa/view/setting/SettingFragment.kt`
+- `app/src/main/java/com/tegufy/blackbox/view/main/BlackBoxLoader.kt`
+- `app/src/main/java/com/tegufy/blackbox/view/setting/SettingFragment.kt`
 - `app/src/main/res/xml/setting.xml`
 - `app/src/main/res/values/strings.xml`
 - `Bcore/src/main/java/top/niunaijun/blackbox/app/configuration/ClientConfiguration.java`
@@ -43,7 +43,7 @@ Added comprehensive device info header in logcat for easier debugging:
 **Solution:** Added VPN permission request to `MainActivity.kt` on app launch.
 
 **Files Changed:**
-- `app/src/main/java/top/niunaijun/blackboxa/view/main/MainActivity.kt`
+- `app/src/main/java/com/tegufy/blackbox/view/main/MainActivity.kt`
 
 ---
 
@@ -88,7 +88,7 @@ Added comprehensive device info header in logcat for easier debugging:
 #### Oppo/ColorOS Thermal Stats Error
 On Oppo/ColorOS devices, you may see errors like:
 ```
-OppoThermalStats: PackageManager$NameNotFoundException: top.niunaijun.blackboxa:p0
+OppoThermalStats: PackageManager$NameNotFoundException: com.tegufy.blackbox:p0
 ```
 **This is harmless** - it's an Oppo system bug where their thermal management incorrectly uses process names (with `:p0` suffix) instead of package names. The app works normally.
 

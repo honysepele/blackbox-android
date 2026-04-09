@@ -118,7 +118,11 @@ public abstract class ClassInvocationStub implements InvocationHandler, IInjectH
             try {
                 return method.invoke(mBase, args);
             } catch (Throwable e) {
-                throw e.getCause();
+                Throwable cause = e.getCause();
+                if (cause != null) {
+                    throw cause;
+                }
+                throw e;
             }
         }
 

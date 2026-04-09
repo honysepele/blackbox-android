@@ -28,6 +28,19 @@
                 app:text="XP"
                 app:text_color="@color/white"
                 app:text_size="8sp" />
+
+        <com.othershe.cornerlabelview.CornerLabelView
+                android:id="@+id/gmsDisabledLabel"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="bottom|end"
+                android:visibility="invisible"
+                app:bg_color="#B71C1C"
+                app:position="right_bottom"
+                app:side_length="22dp"
+                app:text="G✗"
+                app:text_color="@color/white"
+                app:text_size="6sp" />
     </FrameLayout>
 
     <TextView

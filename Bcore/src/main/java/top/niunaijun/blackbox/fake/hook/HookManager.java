@@ -58,6 +58,7 @@ import top.niunaijun.blackbox.fake.service.GmsProxy;
 import top.niunaijun.blackbox.fake.service.LevelDbProxy;
 import top.niunaijun.blackbox.fake.service.DeviceIdProxy;
 import top.niunaijun.blackbox.fake.service.GoogleAccountManagerProxy;
+import top.niunaijun.blackbox.fake.service.GooglePlayServicesProxy;
 import top.niunaijun.blackbox.fake.service.AuthenticationProxy;
 import top.niunaijun.blackbox.fake.service.AndroidIdProxy;
 import top.niunaijun.blackbox.fake.service.AudioPermissionProxy;
@@ -105,6 +106,21 @@ public class HookManager {
         return sHookManager;
     }
 
+    /**
+     * Check if Google Mobile Services support is available on this device
+     */
+    private static boolean isGmsSupportAvailable() {
+        try {
+            // Check if GMS package exists on the device
+            BlackBoxCore.getPackageManager().getPackageInfo("com.google.android.gms", 0);
+            Slog.d(TAG, "GMS support available on device");
+            return true;
+        } catch (Throwable e) {
+            Slog.d(TAG, "GMS not available on device, skipping GMS proxies");
+            return false;
+        }
+    }
+
     public void init() {
         if (BlackBoxCore.get().isBlackProcess() || BlackBoxCore.get().isServerProcess()) {
             addInjector(new IDisplayManagerProxy());
@@ -140,11 +156,17 @@ public class HookManager {
             addInjector(new SQLiteDatabaseProxy());
             addInjector(new ClassLoaderProxy());
             addInjector(new FileSystemProxy());
-            addInjector(new GmsProxy());
+            
+            // Only add GMS-related proxies if GMS support is available
+            if (isGmsSupportAvailable()) {
+                addInjector(new GmsProxy());
+                addInjector(new GoogleAccountManagerProxy());
+                addInjector(new GooglePlayServicesProxy());
+                addInjector(new AuthenticationProxy());
+            }
+            
             addInjector(new LevelDbProxy());
             addInjector(new DeviceIdProxy());
-            addInjector(new GoogleAccountManagerProxy());
-            addInjector(new AuthenticationProxy());
             addInjector(new AndroidIdProxy());
             addInjector(new AudioPermissionProxy());
             addInjector(new ILocationManagerProxy());
@@ -254,7 +276,7 @@ public class HookManager {
             try {
                 Slog.d(TAG, "hook: " + value);
                 value.injectHook();
-            } catch (Exception e) {
+            } catch (Throwable e) {
                 Slog.d(TAG, "hook error: " + value);
                 
                 handleHookError(value, e);
@@ -263,7 +285,7 @@ public class HookManager {
     }
 
     
-    private void handleHookError(IInjectHook hook, Exception e) {
+    private void handleHookError(IInjectHook hook, Throwable e) {
         String hookName = hook.getClass().getSimpleName();
         
         
@@ -283,7 +305,7 @@ public class HookManager {
                     Slog.d(TAG, "Attempting to recover hook: " + hookName);
                     hook.injectHook();
                 }
-            } catch (Exception recoveryException) {
+            } catch (Throwable recoveryException) {
                 Slog.e(TAG, "Hook recovery failed: " + hookName, recoveryException);
             }
         }

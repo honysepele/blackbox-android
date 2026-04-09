@@ -1,6 +1,5 @@
 package top.niunaijun.blackbox.fake.service;
 
-import android.content.Context;
 import android.os.IBinder;
 
 import java.lang.reflect.Method;
@@ -17,17 +16,26 @@ public class GmsProxy extends BinderInvocationStub {
     public static final String TAG = "GmsProxy";
 
     public GmsProxy() {
-        super(BRServiceManager.get().getService("gms"));
+        super(getGmsBinder());
+    }
+
+    private static IBinder getGmsBinder() {
+        try {
+            return BRServiceManager.get().getService("gms");
+        } catch (Throwable e) {
+            Slog.d(TAG, "GMS service binder not available in ServiceManager");
+            return null;
+        }
     }
 
     @Override
     protected Object getWho() {
-        IBinder binder = BRServiceManager.get().getService("gms");
-        if (binder == null) {
-            Slog.e(TAG, "Failed to get gms service binder");
-            return null;
-        }
         try {
+            IBinder binder = BRServiceManager.get().getService("gms");
+            if (binder == null) {
+                Slog.d(TAG, "GMS service binder not available, skipping proxy initialization");
+                return null;
+            }
             Class<?> stubClass = Class.forName("com.google.android.gms.common.api.internal.IGmsServiceBroker$Stub");
             Method asInterfaceMethod = stubClass.getMethod("asInterface", IBinder.class);
             Object iface = asInterfaceMethod.invoke(null, binder);
@@ -35,18 +43,23 @@ public class GmsProxy extends BinderInvocationStub {
                 Slog.d(TAG, "Successfully obtained IGmsServiceBroker interface");
                 return iface;
             } else {
-                Slog.e(TAG, "Reflection succeeded but returned null interface");
+                Slog.d(TAG, "IGmsServiceBroker interface is null");
                 return null;
             }
-        } catch (Exception e) {
-            Slog.e(TAG, "Failed to get IGmsServiceBroker interface", e);
+        } catch (Throwable e) {
+            Slog.d(TAG, "GMS classes not available: " + e.getClass().getSimpleName());
             return null;
         }
     }
 
     @Override
     protected void inject(Object baseInvocation, Object proxyInvocation) {
-        replaceSystemService("gms");
+        try {
+            replaceSystemService("gms");
+            Slog.d(TAG, "GMS proxy injected successfully");
+        } catch (Throwable e) {
+            Slog.w(TAG, "Failed to inject GMS proxy", e);
+        }
     }
 
     @Override
@@ -61,12 +74,12 @@ public class GmsProxy extends BinderInvocationStub {
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
             try {
                 
-                if (args != null && args.length > 0) {
+                if (args != null && args.length > 0 && args[0] instanceof String) {
                     String callingPackage = (String) args[0];
                     if ("com.google.android.gms".equals(callingPackage)) {
                         
                         args[0] = BlackBoxCore.getHostPkg();
-                        Slog.d(TAG, "GmsProxy: Fixed calling package from com.google.android.gms to " + BlackBoxCore.getHostPkg());
+                        Slog.d(TAG, "GmsProxy: Replaced calling package to " + BlackBoxCore.getHostPkg());
                     }
                 }
                 return method.invoke(who, args);
@@ -102,7 +115,7 @@ public class GmsProxy extends BinderInvocationStub {
                 Slog.d(TAG, "GmsProxy: Handling authenticate call");
                 return method.invoke(who, args);
             } catch (Exception e) {
-                Slog.w(TAG, "GmsProxy: Authentication error, returning success", e);
+                Slog.w(TAG, "GmsProxy: Authentication error, returning mock result", e);
                 
                 return createMockAuthResult();
             }

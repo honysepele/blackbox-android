@@ -649,6 +649,7 @@ public class BPackageManagerService extends IBPackageManagerService.Stub impleme
         long l = System.currentTimeMillis();
         InstallResult result = new InstallResult();
         File apkFile = null;
+        File apkClusterDir = null;
         try {
             if (!sUserManager.exists(userId)) {
                 sUserManager.createUser(userId);
@@ -658,7 +659,13 @@ public class BPackageManagerService extends IBPackageManagerService.Stub impleme
                 InputStream inputStream = BlackBoxCore.getContext().getContentResolver().openInputStream(Uri.parse(file));
                 FileUtils.copyFile(inputStream, apkFile);
             } else {
-                apkFile = new File(file);
+                File input = new File(file);
+                if (input.isDirectory()) {
+                    apkClusterDir = input;
+                    apkFile = new File(input, "base.apk");
+                } else {
+                    apkFile = input;
+                }
             }
 
 
@@ -688,7 +695,9 @@ public class BPackageManagerService extends IBPackageManagerService.Stub impleme
                 return result.installError(packageArchiveInfo.packageName,
                         msg + "\n" + (BlackBoxCore.is64Bit() ? "The box does not support 32-bit Application" : "The box does not support 64-bit Application"));
             }
-            PackageParser.Package aPackage = parserApk(apkFile.getAbsolutePath());
+            PackageParser.Package aPackage = apkClusterDir != null
+                    ? PackageParserCompat.parseClusterPackage(apkClusterDir)
+                    : parserApk(apkFile.getAbsolutePath());
             if (aPackage == null) {
                 return result.installError("parser apk error.");
             }

@@ -1,8 +1,10 @@
 cmake_minimum_required(VERSION 3.22.1)
 project(blackbox LANGUAGES C CXX)
 
+find_package(lsplant REQUIRED CONFIG)
+
 set(CMAKE_C_STANDARD 11)
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS ON)
 
@@ -38,6 +40,7 @@ add_library(blackbox SHARED
     Hook/UnixFileSystemHook.cpp
     Hook/BinderHook.cpp
     Hook/BaseHook.cpp
+    Hook/ArtHookEngine.cpp
     JniHook/JniHook.cpp
 )
 
@@ -54,4 +57,4 @@ target_link_options(blackbox PRIVATE
     -Wl,--gc-sections
     -Wl,-z,max-page-size=16384
 )
-target_link_libraries(blackbox PRIVATE dobby xdl log android z)
+target_link_libraries(blackbox PRIVATE dobby xdl lsplant::lsplant log android z)

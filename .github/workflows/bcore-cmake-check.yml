@@ -1,0 +1,29 @@
+name: Bcore CMake migration check
+
+on:
+  push:
+    branches:
+      - feature/lsplant-cmake-runtime-hook
+    paths:
+      - 'Bcore/**'
+      - '.github/workflows/bcore-cmake-check.yml'
+  workflow_dispatch:
+
+jobs:
+  bcore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK components
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
+      - name: Build Bcore debug AAR
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :Bcore:assembleDebug --stacktrace

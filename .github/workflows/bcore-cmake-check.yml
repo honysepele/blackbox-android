@@ -19,9 +19,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      # GitHub's hosted Android image already provides cmdline-tools.
-      # Avoid setup-android's legacy "sdkmanager tools" request, which
-      # fails with current command-line tools.
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
       - name: Install Android SDK components
         run: |
           yes | sdkmanager --licenses

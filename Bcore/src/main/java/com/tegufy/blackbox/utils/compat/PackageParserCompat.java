@@ -58,7 +58,13 @@ public class PackageParserCompat {
      */
     public static Package parseClusterPackage(File packageDir) throws Throwable {
         if (Build.VERSION.SDK_INT < LOLLIPOP) {
-            return parsePackage(createParser(packageDir), new File(packageDir, "base.apk"), 0);
+            File baseApk = new File(packageDir, "base.apk");
+            PackageParser legacyParser = createParser(baseApk);
+            Package parsed = parsePackage(legacyParser, baseApk, 0);
+            if (parsed != null) {
+                collectCertificates(legacyParser, parsed, 0);
+            }
+            return parsed;
         }
         PackageParser parser = createParser(packageDir);
         Method parseCluster = PackageParser.class.getDeclaredMethod(

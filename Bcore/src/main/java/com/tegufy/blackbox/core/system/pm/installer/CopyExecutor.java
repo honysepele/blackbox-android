@@ -15,36 +15,63 @@ public class CopyExecutor implements Executor {
 
     @Override
     public int exec(BPackageSettings ps, InstallOption option, int userId) {
+        File baseApk = new File(ps.pkg.baseCodePath);
+        String[] sourceSplits = ps.pkg.applicationInfo == null
+                ? null : ps.pkg.applicationInfo.splitSourceDirs;
+
         try {
             if (!option.isFlag(InstallOption.FLAG_SYSTEM)) {
-                NativeUtils.copyNativeLib(new File(ps.pkg.baseCodePath), BEnvironment.getAppLibDir(ps.pkg.packageName));
+                NativeUtils.copyNativeLib(baseApk, BEnvironment.getAppLibDir(ps.pkg.packageName));
+                if (sourceSplits != null) {
+                    for (String splitPath : sourceSplits) {
+                        if (splitPath != null) {
+                            NativeUtils.copyNativeLib(new File(splitPath),
+                                    BEnvironment.getAppLibDir(ps.pkg.packageName));
+                        }
+                    }
+                }
             }
         } catch (Exception e) {
             e.printStackTrace();
             return -1;
         }
+
         if (option.isFlag(InstallOption.FLAG_STORAGE)) {
-            
-            File origFile = new File(ps.pkg.baseCodePath);
-            File newFile = BEnvironment.getBaseApkDir(ps.pkg.packageName);
+            File appDir = BEnvironment.getAppDir(ps.pkg.packageName);
+            File newBaseApk = BEnvironment.getBaseApkDir(ps.pkg.packageName);
             try {
+                if (!appDir.exists() && !appDir.mkdirs()) {
+                    return -1;
+                }
                 if (option.isFlag(InstallOption.FLAG_URI_FILE)) {
-                    boolean b = FileUtils.renameTo(origFile, newFile);
-                    if (!b) {
-                        FileUtils.copyFile(origFile, newFile);
+                    boolean renamed = FileUtils.renameTo(baseApk, newBaseApk);
+                    if (!renamed) {
+                        FileUtils.copyFile(baseApk, newBaseApk);
                     }
                 } else {
-                    FileUtils.copyFile(origFile, newFile);
+                    FileUtils.copyFile(baseApk, newBaseApk);
                 }
-                newFile.setReadOnly();
-                
-                ps.pkg.baseCodePath = newFile.getAbsolutePath();
+                newBaseApk.setReadOnly();
+                ps.pkg.baseCodePath = newBaseApk.getAbsolutePath();
+
+                if (sourceSplits != null && sourceSplits.length > 0) {
+                    String[] installedSplits = new String[sourceSplits.length];
+                    for (int i = 0; i < sourceSplits.length; i++) {
+                        File sourceSplit = new File(sourceSplits[i]);
+                        File targetSplit = new File(appDir, "split_" + i + ".apk");
+                        FileUtils.copyFile(sourceSplit, targetSplit);
+                        targetSplit.setReadOnly();
+                        installedSplits[i] = targetSplit.getAbsolutePath();
+                    }
+                    ps.pkg.applicationInfo.splitSourceDirs = installedSplits;
+                    ps.pkg.applicationInfo.splitPublicSourceDirs = installedSplits.clone();
+                }
+                ps.pkg.applicationInfo.sourceDir = newBaseApk.getAbsolutePath();
+                ps.pkg.applicationInfo.publicSourceDir = newBaseApk.getAbsolutePath();
             } catch (IOException e) {
                 e.printStackTrace();
                 return -1;
             }
-        } else if (option.isFlag(InstallOption.FLAG_SYSTEM)) {
-            
         }
         return 0;
     }

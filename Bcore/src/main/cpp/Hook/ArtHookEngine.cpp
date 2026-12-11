@@ -1,6 +1,6 @@
 #include "ArtHookEngine.h"
 
-#include <dobby.h>
+#include "Dobby/dobby.h"
 #include <xdl.h>
 #include <lsplant.hpp>
 

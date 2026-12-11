@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/lsplant-cmake-runtime-hook
+      - feature/runtime-exec-virtual-root-hook
     paths:
       - 'Bcore/**'
       - '.github/workflows/bcore-cmake-check.yml'
@@ -18,13 +19,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools
+      # GitHub's hosted Android image already provides cmdline-tools.
+      # Avoid setup-android's legacy "sdkmanager tools" request, which
+      # fails with current command-line tools.
       - name: Install Android SDK components
         run: |
           yes | sdkmanager --licenses
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
       - name: Build Bcore debug AAR
         run: |
           chmod +x ./gradlew

@@ -59,7 +59,7 @@ bool ArtHookEngine::init(JNIEnv *env) {
         return false;
     }
 
-    ALOGI("LSPlant ART hook engine initialized (API %d)", api);
+    ALOGD("LSPlant ART hook engine initialized (API %d)", api);
     return true;
 }
 

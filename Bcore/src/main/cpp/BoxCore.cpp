@@ -13,6 +13,7 @@
 #include <Hook/BinderHook.h>
 #include <Hook/DexFileHook.h>
 #include <Hook/RuntimeHook.h>
+#include <Hook/ArtHookEngine.h>
 #include "Utils/HexDump.h"
 #include "hidden_api.h"
 
@@ -75,6 +76,10 @@ void nativeHook(JNIEnv *env) {
     UnixFileSystemHook::init(env);
     FileSystemHook::init();
     VMClassLoaderHook::init(env);
+
+    if (!ArtHookEngine::init(env)) {
+        ALOGE("ART hook engine initialization failed; Java method hooks are unavailable.");
+    }
 
     BinderHook::init(env);
     DexFileHook::init(env);

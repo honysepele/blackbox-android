@@ -6,6 +6,7 @@ import android.os.Build;
 import android.util.DisplayMetrics;
 
 import java.io.File;
+import java.lang.reflect.Method;
 
 import black.android.content.pm.BRPackageParser;
 import black.android.content.pm.BRPackageParserLollipop;
@@ -48,6 +49,22 @@ public class PackageParserCompat {
             return BRPackageParser.getWithException(parser).parsePackage(packageFile, null,
                     new DisplayMetrics(), flags);
         }
+    }
+
+    /**
+     * Parse an installed APK set (base.apk plus configuration/feature splits).
+     * PackageParser's cluster parser preserves split metadata and dependencies;
+     * parsing base.apk alone silently drops those resources and native libraries.
+     */
+    public static Package parseClusterPackage(File packageDir) throws Throwable {
+        if (Build.VERSION.SDK_INT < LOLLIPOP) {
+            return parsePackage(createParser(packageDir), new File(packageDir, "base.apk"), 0);
+        }
+        PackageParser parser = createParser(packageDir);
+        Method parseCluster = PackageParser.class.getDeclaredMethod(
+                "parseClusterPackage", File.class, int.class);
+        parseCluster.setAccessible(true);
+        return (Package) parseCluster.invoke(parser, packageDir, 0);
     }
 
     public static void collectCertificates(PackageParser parser, Package p, int flags) throws Throwable {

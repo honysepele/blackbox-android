@@ -1136,17 +1136,44 @@ public class BlackBoxCore extends ClientConfiguration {
     }
 
     public InstallResult installPackageAsUser(String packageName, int userId) {
+        File stagedApks = null;
         try {
-            
             if (packageName.equals(getHostPkg())) {
-                return new InstallResult().installError("Cannot clone BlackBox app from within BlackBox. This would create infinite recursion and is not allowed for security reasons.");
+                return new InstallResult().installError("Cannot clone Kumbau app from within Kumbau.");
             }
-            
+
             PackageInfo packageInfo = getPackageManager().getPackageInfo(packageName, 0);
-            return getBPackageManager().installPackageAsUser(packageInfo.applicationInfo.sourceDir, InstallOption.installBySystem(), userId);
+            ApplicationInfo appInfo = packageInfo.applicationInfo;
+            stagedApks = new File(BEnvironment.getCacheDir(),
+                    "clone-splits-" + packageName.replaceAll("[^A-Za-z0-9_.-]", "_")
+                            + "-" + System.currentTimeMillis());
+            if (!stagedApks.mkdirs()) {
+                return new InstallResult().installError("Unable to create temporary APK staging directory.");
+            }
+
+            File baseApk = new File(stagedApks, "base.apk");
+            FileUtils.copyFile(new File(appInfo.sourceDir), baseApk);
+
+            String[] splitPaths = appInfo.splitSourceDirs;
+            if (splitPaths != null) {
+                for (int i = 0; i < splitPaths.length; i++) {
+                    File splitApk = new File(stagedApks, "split_" + i + ".apk");
+                    FileUtils.copyFile(new File(splitPaths[i]), splitApk);
+                }
+            }
+
+            return getBPackageManager().installPackageAsUser(
+                    stagedApks.getAbsolutePath(), InstallOption.installByStorage(), userId);
         } catch (PackageManager.NameNotFoundException e) {
             e.printStackTrace();
             return new InstallResult().installError(e.getMessage());
+        } catch (Throwable e) {
+            Slog.e(TAG, "Failed to stage APK set for " + packageName, e);
+            return new InstallResult().installError(e.getMessage());
+        } finally {
+            if (stagedApks != null) {
+                FileUtils.deleteDir(stagedApks);
+            }
         }
     }
 

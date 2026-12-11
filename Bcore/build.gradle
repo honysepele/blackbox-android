@@ -78,4 +78,6 @@ dependencies {
     implementation 'androidx.appcompat:appcompat:1.2.0'
     implementation 'com.moandjiezana.toml:toml4j:0.7.2'
     implementation 'com.github.tiann:FreeReflection:3.2.2'
+    // LSPlant ART method-hook engine (pinned; Android 5–15 / API 21–35).
+    implementation 'org.lsposed.lsplant:lsplant:6.4'
 }

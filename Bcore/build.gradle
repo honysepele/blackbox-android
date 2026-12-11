@@ -32,6 +32,8 @@ android {
         cmake {
             path file('src/main/cpp/CMakeLists.txt')
             version '3.22.1'
+            // LSPlant Prefab is built against the shared NDK C++ runtime.
+            arguments '-DANDROID_STL=c++_shared'
         }
     }
 

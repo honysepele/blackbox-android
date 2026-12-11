@@ -64,7 +64,12 @@ public class PackageParserCompat {
         Method parseCluster = PackageParser.class.getDeclaredMethod(
                 "parseClusterPackage", File.class, int.class);
         parseCluster.setAccessible(true);
-        return (Package) parseCluster.invoke(parser, packageDir, 0);
+        Package parsed = (Package) parseCluster.invoke(parser, packageDir, 0);
+        if (parsed == null) {
+            throw new IllegalStateException("PackageParser returned no package for APK cluster: " + packageDir);
+        }
+        collectCertificates(parser, parsed, 0);
+        return parsed;
     }
 
     public static void collectCertificates(PackageParser parser, Package p, int flags) throws Throwable {

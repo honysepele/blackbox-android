@@ -402,6 +402,9 @@ public class BActivityThread extends IBActivityThread.Stub {
         }
 
         NativeCore.init(Build.VERSION.SDK_INT);
+        if (!NativeCore.installRuntimeExecHook()) {
+            Slog.w(TAG, "Runtime.exec Virtual Root hook unavailable; su requests will not be redirected by this process.");
+        }
         applyProfileSpoofConfig(getAppConfig());
         assert packageContext != null;
         IOCore.get().enableRedirect(packageContext);

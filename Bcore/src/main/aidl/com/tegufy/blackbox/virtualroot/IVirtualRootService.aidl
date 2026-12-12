@@ -15,7 +15,8 @@ interface IVirtualRootService {
      * Required request fields:
      * - protocol_version (int)
      * - request_id (long)
-     * - session_token (String; opaque, host-issued)
+     * Caller identity is resolved by the host from Binder.getCallingPid() and
+     * BlackBox's live ProcessRecord; caller-supplied package/profile data is not accepted.
      * - argv (String[])
      * - timeout_ms (long; host enforces its own upper bound)
      *

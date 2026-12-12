@@ -54,12 +54,8 @@ import com.tegufy.blackbox.fake.service.MediaRecorderClassProxy;
 import com.tegufy.blackbox.fake.service.SQLiteDatabaseProxy;
 import com.tegufy.blackbox.fake.service.ClassLoaderProxy;
 import com.tegufy.blackbox.fake.service.FileSystemProxy;
-import com.tegufy.blackbox.fake.service.GmsProxy;
 import com.tegufy.blackbox.fake.service.LevelDbProxy;
 import com.tegufy.blackbox.fake.service.DeviceIdProxy;
-import com.tegufy.blackbox.fake.service.GoogleAccountManagerProxy;
-import com.tegufy.blackbox.fake.service.GooglePlayServicesProxy;
-import com.tegufy.blackbox.fake.service.AuthenticationProxy;
 import com.tegufy.blackbox.fake.service.AndroidIdProxy;
 import com.tegufy.blackbox.fake.service.AudioPermissionProxy;
 
@@ -157,13 +153,10 @@ public class HookManager {
             addInjector(new ClassLoaderProxy());
             addInjector(new FileSystemProxy());
             
-            // Only add GMS-related proxies if GMS support is available
-            if (isGmsSupportAvailable()) {
-                addInjector(new GmsProxy());
-                addInjector(new GoogleAccountManagerProxy());
-                addInjector(new GooglePlayServicesProxy());
-                addInjector(new AuthenticationProxy());
-            }
+            // Do not replace Google Play Services or AccountManager with mock proxies.
+            // GMS authentication requires genuine Play Services responses and tokens.
+            // Keep the platform/virtual AccountManager path intact; unsupported GMS
+            // environments must fail visibly instead of receiving fabricated accounts/tokens.
             
             addInjector(new LevelDbProxy());
             addInjector(new DeviceIdProxy());

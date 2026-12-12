@@ -403,7 +403,8 @@ public class BActivityThread extends IBActivityThread.Stub {
 
         NativeCore.init(Build.VERSION.SDK_INT);
         if (!NativeCore.installRuntimeExecHook()) {
-            Slog.w(TAG, "Runtime.exec Virtual Root hook unavailable; su requests will not be redirected by this process.");
+            throw new IllegalStateException(
+                    "Runtime.exec isolation hook failed; refusing to start a guest process without su protection.");
         }
         com.tegufy.blackbox.core.VirtualRootClient.warmUp();
         applyProfileSpoofConfig(getAppConfig());

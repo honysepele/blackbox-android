@@ -19,6 +19,11 @@ android {
         ndk {
             abiFilters 'arm64-v8a', 'armeabi-v7a'
         }
+        externalNativeBuild {
+            cmake {
+                arguments "-DANDROID_STL=c++_shared"
+            }
+        }
     }
 
     buildTypes {
@@ -32,8 +37,6 @@ android {
         cmake {
             path file('src/main/cpp/CMakeLists.txt')
             version '3.22.1'
-            // LSPlant Prefab is built against the shared NDK C++ runtime.
-            arguments '-DANDROID_STL=c++_shared'
         }
     }
 

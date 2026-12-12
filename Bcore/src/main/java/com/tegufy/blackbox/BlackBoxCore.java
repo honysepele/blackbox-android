@@ -1509,18 +1509,29 @@ public class BlackBoxCore extends ClientConfiguration {
     }
 
     private void initNotificationManager() {
-        NotificationManager nm = (NotificationManager) BlackBoxCore.getContext().getSystemService(Context.NOTIFICATION_SERVICE);
-        String CHANNEL_ONE_ID = BlackBoxCore.getContext().getPackageName() + ".blackbox_core";
-        String CHANNEL_ONE_NAME = "blackbox_core";
-        if (BuildCompat.isOreo()) {
-            NotificationChannel notificationChannel = new NotificationChannel(CHANNEL_ONE_ID,
-                    CHANNEL_ONE_NAME, NotificationManager.IMPORTANCE_HIGH);
-            notificationChannel.enableLights(true);
-            notificationChannel.setLightColor(Color.RED);
-            notificationChannel.setShowBadge(true);
-            notificationChannel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
-            nm.createNotificationChannel(notificationChannel);
+        if (!BuildCompat.isOreo()) {
+            return;
         }
+        NotificationManager nm = (NotificationManager) BlackBoxCore.getContext()
+                .getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) {
+            return;
+        }
+
+        // Use a fresh channel ID because Android does not allow renaming an
+        // existing notification channel after it has been created.
+        String legacyChannelId = BlackBoxCore.getContext().getPackageName() + ".blackbox_core";
+        String channelId = BlackBoxCore.getContext().getPackageName() + ".kumbau_core_v2";
+        nm.deleteNotificationChannel(legacyChannelId);
+
+        NotificationChannel channel = new NotificationChannel(
+                channelId, "Kumbau", NotificationManager.IMPORTANCE_LOW);
+        channel.setDescription("Notifikasi layanan inti Kumbau");
+        channel.setShowBadge(false);
+        channel.setSound(null, null);
+        channel.enableVibration(false);
+        channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        nm.createNotificationChannel(channel);
     }
 
     public void closeCodeInit(){
@@ -2155,7 +2166,7 @@ public class BlackBoxCore extends ClientConfiguration {
                     if (getContext() != null) {
                         NotificationManager nm = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
                         if (nm != null) {
-                            String channelId = getContext().getPackageName() + ".blackbox_core";
+                            String channelId = getContext().getPackageName() + ".kumbau_core_v2";
                             Notification.Builder builder;
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                                 builder = new Notification.Builder(getContext(), channelId);
@@ -2164,7 +2175,7 @@ public class BlackBoxCore extends ClientConfiguration {
                             }
                             
                             builder.setSmallIcon(android.R.drawable.stat_notify_error)
-                                   .setContentTitle("BlackBox Log Upload Failed")
+                                   .setContentTitle("Kumbau")
                                    .setContentText(error)
                                    .setAutoCancel(true);
                                    
@@ -2195,7 +2206,7 @@ public class BlackBoxCore extends ClientConfiguration {
                             }
 
                             builder.setSmallIcon(android.R.drawable.stat_sys_upload_done)
-                                   .setContentTitle("BlackBox Log Upload")
+                                   .setContentTitle("Kumbau")
                                    .setContentText("Logs sent successfully")
                                    .setAutoCancel(true);
 

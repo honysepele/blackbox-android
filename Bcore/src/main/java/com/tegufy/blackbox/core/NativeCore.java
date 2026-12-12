@@ -29,6 +29,7 @@ public class NativeCore {
     public static native void init(int apiLevel);
 
     /** Installs LSPlant hooks for Runtime.exec before guest Application code runs. */
+    @Keep
     public static native boolean installRuntimeExecHook();
 
     public static native void enableIO();

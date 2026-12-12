@@ -96,7 +96,9 @@ bool RuntimeExecHook::init(JNIEnv *env) {
         }
 
         installedMethods.push_back(env->NewGlobalRef(reflectedTarget));
-        env->DeleteLocalRef(backup);
+        // LSPlant::Hook returns a global reference for the backup Method.
+        // The Java hooker has retained its own reference via setBackup().
+        env->DeleteGlobalRef(backup);
         env->DeleteLocalRef(hooker);
         env->DeleteLocalRef(reflectedTarget);
     }

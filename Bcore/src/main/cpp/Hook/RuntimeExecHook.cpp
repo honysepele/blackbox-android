@@ -69,7 +69,7 @@ bool RuntimeExecHook::init(JNIEnv *env) {
             if (env->ExceptionCheck()) env->ExceptionClear();
             for (jobject method : installedMethods) {
                 lsplant::UnHook(env, method);
-                env->DeleteLocalRef(method);
+                env->DeleteGlobalRef(method);
             }
             return false;
         }
@@ -80,7 +80,7 @@ bool RuntimeExecHook::init(JNIEnv *env) {
             ALOGE("LSPlant failed to hook Runtime.exec overload: %s", overload.signature);
             for (jobject method : installedMethods) {
                 lsplant::UnHook(env, method);
-                env->DeleteLocalRef(method);
+                env->DeleteGlobalRef(method);
             }
             return false;
         }
@@ -90,7 +90,7 @@ bool RuntimeExecHook::init(JNIEnv *env) {
             lsplant::UnHook(env, reflectedTarget);
             for (jobject method : installedMethods) {
                 lsplant::UnHook(env, method);
-                env->DeleteLocalRef(method);
+                env->DeleteGlobalRef(method);
             }
             return false;
         }

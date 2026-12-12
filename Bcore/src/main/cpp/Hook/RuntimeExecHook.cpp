@@ -9,6 +9,25 @@
 namespace {
 bool g_runtime_exec_hooked = false;
 
+// Release JNI references according to their actual kind. LSPlant can retain or
+// promote reflected Method references during hook installation.
+void DeleteJniRef(JNIEnv *env, jobject ref) {
+    if (env == nullptr || ref == nullptr) return;
+    switch (env->GetObjectRefType(ref)) {
+        case JNILocalRefType:
+            env->DeleteLocalRef(ref);
+            break;
+        case JNIGlobalRefType:
+            env->DeleteGlobalRef(ref);
+            break;
+        case JNIWeakGlobalRefType:
+            env->DeleteWeakGlobalRef(ref);
+            break;
+        default:
+            break;
+    }
+}
+
 struct ExecOverload {
     const char *signature;
 };

@@ -58,7 +58,7 @@ bool RuntimeExecHook::init(JNIEnv *env) {
             ALOGE("Runtime.exec overload missing: %s", overload.signature);
             for (jobject method : installedMethods) {
                 lsplant::UnHook(env, method);
-                env->DeleteLocalRef(method);
+                env->DeleteGlobalRef(method);
             }
             return false;
         }

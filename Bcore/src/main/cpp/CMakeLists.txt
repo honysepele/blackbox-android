@@ -42,6 +42,7 @@ add_library(blackbox SHARED
     Hook/BaseHook.cpp
     Hook/ArtHookEngine.cpp
     Hook/RuntimeHook.cpp
+    Hook/RuntimeExecHook.cpp
     JniHook/JniHook.cpp
 )
 

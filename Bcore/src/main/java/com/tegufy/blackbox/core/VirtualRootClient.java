@@ -52,6 +52,9 @@ public final class VirtualRootClient {
 
     private VirtualRootClient() {}
 
+    /** Starts the private Binder connection early; it never executes a command. */
+    public static void warmUp() { getService(); }
+
     public static Process execute(List<String> argv) {
         if (argv == null || argv.isEmpty()) return deniedProcess(2, "Perintah virtual kosong.");
         try {

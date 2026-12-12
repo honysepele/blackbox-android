@@ -15,6 +15,11 @@ import com.tegufy.blackbox.virtualroot.IVirtualRootService;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.PipedInputStream;
+import java.io.PipedOutputStream;
+import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -56,6 +61,9 @@ public final class VirtualRootClient {
 
     /** Starts the private Binder connection early; it never executes a command. */
     public static void warmUp() { getService(); }
+
+    /** Interactive, line-oriented virtual su shell; only allowlisted commands reach Binder. */
+    public static Process interactiveShell() { return new InteractiveProcess(); }
 
     public static Process execute(List<String> argv) {
         if (argv == null || argv.isEmpty()) return deniedProcess(2, "Perintah virtual kosong.");
@@ -140,6 +148,98 @@ public final class VirtualRootClient {
 
     public static Process deniedProcess(int exitCode, String message) {
         return new CompletedProcess(exitCode, "", message == null ? "Virtual Root denied." : message);
+    }
+
+    private static final class InteractiveProcess extends Process {
+        private final PipedInputStream commandReader;
+        private final PipedOutputStream stdin;
+        private final PipedInputStream stdout;
+        private final PipedOutputStream stdoutWriter;
+        private final PipedInputStream stderr;
+        private final PipedOutputStream stderrWriter;
+        private final CountDownLatch finished = new CountDownLatch(1);
+        private volatile int exitCode;
+
+        InteractiveProcess() {
+            try {
+                commandReader = new PipedInputStream();
+                stdin = new PipedOutputStream(commandReader);
+                stdout = new PipedInputStream();
+                stdoutWriter = new PipedOutputStream(stdout);
+                stderr = new PipedInputStream();
+                stderrWriter = new PipedOutputStream(stderr);
+            } catch (IOException e) {
+                throw new IllegalStateException("Unable to create virtual shell streams", e);
+            }
+            Thread worker = new Thread(this::runShell, "Kumbau-VirtualSu");
+            worker.setDaemon(true);
+            worker.start();
+        }
+
+        private void runShell() {
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(commandReader, StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    String command = line.trim();
+                    if (command.isEmpty()) continue;
+                    if ("exit".equals(command)) break;
+                    List<String> argv = java.util.Arrays.asList(command.split("\\s+"));
+                    Process result = VirtualRootClient.execute(argv);
+                    result.waitFor();
+                    copy(result.getInputStream(), stdoutWriter);
+                    copy(result.getErrorStream(), stderrWriter);
+                    stdoutWriter.flush();
+                    stderrWriter.flush();
+                    if (result.exitValue() != 0) exitCode = result.exitValue();
+                }
+            } catch (Throwable error) {
+                exitCode = 126;
+                try {
+                    stderrWriter.write(("Virtual shell error: " + error.getMessage() + "\n")
+                            .getBytes(StandardCharsets.UTF_8));
+                    stderrWriter.flush();
+                } catch (IOException ignored) { }
+            } finally {
+                closeQuietly(stdoutWriter);
+                closeQuietly(stderrWriter);
+                finished.countDown();
+            }
+        }
+
+        private static void copy(InputStream source, OutputStream target) throws IOException {
+            byte[] buffer = new byte[1024];
+            int count;
+            while ((count = source.read(buffer)) != -1) target.write(buffer, 0, count);
+        }
+
+        private static void closeQuietly(java.io.Closeable closeable) {
+            try { closeable.close(); } catch (IOException ignored) { }
+        }
+
+        @Override public OutputStream getOutputStream() { return stdin; }
+        @Override public InputStream getInputStream() { return stdout; }
+        @Override public InputStream getErrorStream() { return stderr; }
+        @Override public int waitFor() throws InterruptedException {
+            finished.await();
+            return exitCode;
+        }
+        @Override public boolean waitFor(long timeout, TimeUnit unit) throws InterruptedException {
+            return finished.await(timeout, unit);
+        }
+        @Override public int exitValue() {
+            if (finished.getCount() != 0) throw new IllegalThreadStateException("Virtual su shell is still running");
+            return exitCode;
+        }
+        @Override public void destroy() {
+            closeQuietly(stdin);
+            closeQuietly(commandReader);
+        }
+        @Override public Process destroyForcibly() {
+            destroy();
+            return this;
+        }
+        @Override public boolean isAlive() { return finished.getCount() != 0; }
     }
 
     private static final class CompletedProcess extends Process {

@@ -19,9 +19,10 @@ import com.tegufy.blackbox.utils.compat.BuildCompat;
 public class DaemonService extends Service {
     public static final String TAG = "DaemonService";
     private static final int NOTIFY_ID = BlackBoxCore.getHostPkg().hashCode();
-    private static final String CHANNEL_ID = "blackbox_daemon_channel";
-    private static final String CHANNEL_NAME = "BlackBox Daemon Service";
-    private static final String CHANNEL_DESCRIPTION = "Keeps BlackBox core services running";
+    private static final String CHANNEL_ID = "kumbau_core_channel_v2";
+    private static final String LEGACY_CHANNEL_ID = "blackbox_daemon_channel";
+    private static final String CHANNEL_NAME = "Kumbau — Layanan inti";
+    private static final String CHANNEL_DESCRIPTION = "Menjaga layanan inti Kumbau tetap berjalan";
 
     @Override
     public IBinder onBind(Intent intent) {
@@ -76,6 +77,10 @@ public class DaemonService extends Service {
     private void createNotificationChannel() {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                NotificationManager notificationManager = getSystemService(NotificationManager.class);
+                if (notificationManager != null) {
+                    notificationManager.deleteNotificationChannel(LEGACY_CHANNEL_ID);
+                }
                 NotificationChannel channel = new NotificationChannel(
                     CHANNEL_ID,
                     CHANNEL_NAME,
@@ -86,7 +91,6 @@ public class DaemonService extends Service {
                 channel.setSound(null, null);
                 channel.enableVibration(false);
                 
-                NotificationManager notificationManager = getSystemService(NotificationManager.class);
                 if (notificationManager != null) {
                     notificationManager.createNotificationChannel(channel);
                     Log.d(TAG, "Notification channel created successfully");
@@ -116,12 +120,20 @@ public class DaemonService extends Service {
     }
 
     
+    private int resolveKumbauNotificationIcon() {
+        int icon = getResources().getIdentifier("ic_notification_small", "drawable", getPackageName());
+        if (icon == 0) {
+            icon = getApplicationInfo().icon;
+        }
+        return icon != 0 ? icon : android.R.drawable.sym_def_app_icon;
+    }
+
     private Notification createNotification() {
         try {
             NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle("BlackBox Core")
-                .setContentText("Core services are running")
-                .setSmallIcon(android.R.drawable.ic_dialog_info)
+                .setContentTitle("Kumbau")
+                .setContentText("Layanan inti Kumbau sedang berjalan")
+                .setSmallIcon(resolveKumbauNotificationIcon())
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setOngoing(true)
                 .setAutoCancel(false);

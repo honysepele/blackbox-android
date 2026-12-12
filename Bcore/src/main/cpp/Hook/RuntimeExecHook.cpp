@@ -43,7 +43,8 @@ bool RuntimeExecHook::init(JNIEnv *env) {
         hookerClass, "dispatch", "([Ljava/lang/Object;)Ljava/lang/Object;");
     jmethodID setBackup = env->GetMethodID(
         hookerClass, "setBackup", "(Ljava/lang/reflect/Method;)V");
-    if (constructor == nullptr || callback == nullptr || setBackup == nullptr) {
+    jobject reflectedCallback = callback == nullptr ? nullptr : env->ToReflectedMethod(hookerClass, callback, JNI_FALSE);
+    if (constructor == nullptr || callback == nullptr || reflectedCallback == nullptr || setBackup == nullptr) {
         if (env->ExceptionCheck()) env->ExceptionClear();
         ALOGE("RuntimeExecHooker callback methods are unavailable");
         return false;
@@ -73,7 +74,7 @@ bool RuntimeExecHook::init(JNIEnv *env) {
             return false;
         }
 
-        jobject backup = lsplant::Hook(env, reflectedTarget, hooker, callback);
+        jobject backup = lsplant::Hook(env, reflectedTarget, hooker, reflectedCallback);
         if (backup == nullptr || env->ExceptionCheck()) {
             if (env->ExceptionCheck()) env->ExceptionClear();
             ALOGE("LSPlant failed to hook Runtime.exec overload: %s", overload.signature);
@@ -101,6 +102,7 @@ bool RuntimeExecHook::init(JNIEnv *env) {
     }
 
     for (jobject method : installedMethods) env->DeleteGlobalRef(method);
+    env->DeleteLocalRef(reflectedCallback);
     g_runtime_exec_hooked = true;
     ALOGD("All six Runtime.exec overloads are hooked through LSPlant");
     return true;

@@ -201,6 +201,7 @@ public final class VirtualRootClient {
                     stderrWriter.flush();
                 } catch (IOException ignored) { }
             } finally {
+                closeQuietly(stdin);
                 closeQuietly(stdoutWriter);
                 closeQuietly(stderrWriter);
                 finished.countDown();

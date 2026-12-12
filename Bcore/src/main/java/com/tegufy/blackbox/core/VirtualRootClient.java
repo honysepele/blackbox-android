@@ -8,8 +8,6 @@ import android.os.Bundle;
 import android.os.Build;
 import android.os.IBinder;
 import android.os.Looper;
-import android.os.Process;
-import android.os.SystemClock;
 
 import com.tegufy.blackbox.BlackBoxCore;
 import com.tegufy.blackbox.virtualroot.IVirtualRootService;

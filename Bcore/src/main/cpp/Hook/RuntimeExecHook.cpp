@@ -58,7 +58,7 @@ bool RuntimeExecHook::init(JNIEnv *env) {
             ALOGE("Runtime.exec overload missing: %s", overload.signature);
             for (jobject method : installedMethods) {
                 lsplant::UnHook(env, method);
-                env->DeleteGlobalRef(method);
+                DeleteJniRef(env, method);
             }
             return false;
         }
@@ -69,7 +69,7 @@ bool RuntimeExecHook::init(JNIEnv *env) {
             if (env->ExceptionCheck()) env->ExceptionClear();
             for (jobject method : installedMethods) {
                 lsplant::UnHook(env, method);
-                env->DeleteGlobalRef(method);
+                DeleteJniRef(env, method);
             }
             return false;
         }
@@ -80,7 +80,7 @@ bool RuntimeExecHook::init(JNIEnv *env) {
             ALOGE("LSPlant failed to hook Runtime.exec overload: %s", overload.signature);
             for (jobject method : installedMethods) {
                 lsplant::UnHook(env, method);
-                env->DeleteGlobalRef(method);
+                DeleteJniRef(env, method);
             }
             return false;
         }
@@ -90,7 +90,7 @@ bool RuntimeExecHook::init(JNIEnv *env) {
             lsplant::UnHook(env, reflectedTarget);
             for (jobject method : installedMethods) {
                 lsplant::UnHook(env, method);
-                env->DeleteGlobalRef(method);
+                DeleteJniRef(env, method);
             }
             return false;
         }
@@ -98,13 +98,13 @@ bool RuntimeExecHook::init(JNIEnv *env) {
         installedMethods.push_back(env->NewGlobalRef(reflectedTarget));
         // LSPlant::Hook returns a global reference for the backup Method.
         // The Java hooker has retained its own reference via setBackup().
-        env->DeleteGlobalRef(backup);
-        env->DeleteLocalRef(hooker);
-        env->DeleteLocalRef(reflectedTarget);
+        DeleteJniRef(env, backup);
+        DeleteJniRef(env, hooker);
+        DeleteJniRef(env, reflectedTarget);
     }
 
-    for (jobject method : installedMethods) env->DeleteGlobalRef(method);
-    env->DeleteLocalRef(reflectedCallback);
+    for (jobject method : installedMethods) DeleteJniRef(env, method);
+    DeleteJniRef(env, reflectedCallback);
     g_runtime_exec_hooked = true;
     ALOGD("All six Runtime.exec overloads are hooked through LSPlant");
     return true;

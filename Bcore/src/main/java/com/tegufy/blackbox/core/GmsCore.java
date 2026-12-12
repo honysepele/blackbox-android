@@ -75,6 +75,19 @@ public class GmsCore {
     }
 
     public static InstallResult installGApps(int userId) {
+        // GMS and GSF are required for genuine Google sign-in. Never report
+        // success when the host device does not provide these packages.
+        for (String requiredPackage : new String[]{GMS_PKG, GSF_PKG}) {
+            try {
+                BlackBoxCore.getContext().getPackageManager().getApplicationInfo(requiredPackage, 0);
+            } catch (PackageManager.NameNotFoundException e) {
+                return new InstallResult().installError(
+                        requiredPackage,
+                        "Required Google component is missing on this device: " + requiredPackage
+                );
+            }
+        }
+
         Set<String> googleApps = new HashSet<>();
 
         googleApps.addAll(GOOGLE_SERVICE);

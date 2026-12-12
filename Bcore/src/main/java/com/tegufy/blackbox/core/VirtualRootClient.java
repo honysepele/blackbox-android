@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.os.Bundle;
+import android.os.Build;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.Process;
@@ -20,6 +21,8 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -27,6 +30,7 @@ import java.util.concurrent.atomic.AtomicLong;
 public final class VirtualRootClient {
     private static final Object LOCK = new Object();
     private static final AtomicLong REQUEST_IDS = new AtomicLong(1);
+    private static final Executor BIND_EXECUTOR = Executors.newSingleThreadExecutor();
     private static volatile IVirtualRootService service;
     private static volatile boolean binding;
     private static volatile CountDownLatch connected = new CountDownLatch(0);
@@ -108,7 +112,11 @@ public final class VirtualRootClient {
                         hostPackage + ".VirtualRootBinderService"));
                 boolean accepted;
                 try {
-                    accepted = context.bindService(intent, CONNECTION, Context.BIND_AUTO_CREATE);
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        accepted = context.bindService(intent, Context.BIND_AUTO_CREATE, BIND_EXECUTOR, CONNECTION);
+                    } else {
+                        accepted = context.bindService(intent, CONNECTION, Context.BIND_AUTO_CREATE);
+                    }
                 } catch (Throwable error) {
                     accepted = false;
                 }
@@ -121,7 +129,7 @@ public final class VirtualRootClient {
         }
 
         // Never block the guest main thread waiting for ServiceConnection's main-thread callback.
-        if (Looper.myLooper() == Looper.getMainLooper()) return service;
+        if (Looper.myLooper() == Looper.getMainLooper() && Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return service;
         try {
             waitForConnection.await(1500, TimeUnit.MILLISECONDS);
         } catch (InterruptedException e) {

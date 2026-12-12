@@ -14,6 +14,7 @@
 #include <Hook/DexFileHook.h>
 #include <Hook/RuntimeHook.h>
 #include <Hook/ArtHookEngine.h>
+#include <Hook/RuntimeExecHook.h>
 #include "Utils/HexDump.h"
 #include "hidden_api.h"
 
@@ -85,6 +86,10 @@ void nativeHook(JNIEnv *env) {
     DexFileHook::init(env);
 }
 
+jboolean installRuntimeExecHook(JNIEnv *env, jclass clazz) {
+    return RuntimeExecHook::init(env) ? JNI_TRUE : JNI_FALSE;
+}
+
 void hideXposed(JNIEnv *env, jclass clazz) {
     ALOGD("set hideXposed");
     VMClassLoaderHook::hideXposed();
@@ -137,6 +142,7 @@ bool disableResourceLoading(JNIEnv *env, jclass clazz) {
 }
 
 static JNINativeMethod gMethods[] = {
+        {"installRuntimeExecHook", "()Z", (void *) installRuntimeExecHook},
         {"disableHiddenApi", "()Z",                               (void *) disableHiddenApi},
         {"disableResourceLoading", "()Z",                         (void *) disableResourceLoading},
         {"hideXposed", "()V",                                     (void *) hideXposed},

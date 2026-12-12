@@ -32,9 +32,12 @@ public final class RuntimeExecHooker {
             return invokeBackup(receiver, parameters);
         }
 
-        // Never invoke the original Runtime.exec for su. Unsupported forms fail closed.
+        // Never invoke the original Runtime.exec for su. Bare su opens a bounded virtual shell.
+        if (command.size() == 1) {
+            return VirtualRootClient.interactiveShell();
+        }
         if (command.size() < 3 || !"-c".equals(command.get(1))) {
-            return VirtualRootClient.deniedProcess(2, "Format virtual su yang didukung: su -c <perintah>.");
+            return VirtualRootClient.deniedProcess(2, "Gunakan su atau su -c <perintah> virtual.");
         }
         List<String> argv = new ArrayList<>();
         for (int i = 2; i < command.size(); i++) {
